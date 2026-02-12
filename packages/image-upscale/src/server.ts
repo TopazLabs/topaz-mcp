@@ -1,16 +1,48 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { readFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { handleUpscale } from "./tools/upscale.js";
 import { handleDenoise } from "./tools/denoise.js";
 import { handleSharpen } from "./tools/sharpen.js";
 import { handleStatus } from "./tools/status.js";
 import { handleModels } from "./tools/models.js";
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+function getConfigHtml(): string {
+  const appPath = join(__dirname, "apps", "config.html");
+  if (!existsSync(appPath)) {
+    throw new Error(`Config HTML not found at ${appPath}`);
+  }
+  return readFileSync(appPath, "utf-8");
+}
+
 export function createServer(): McpServer {
   const server = new McpServer({
     name: "@topaz/image-upscale",
     version: "0.1.0",
   });
+
+  // Register Enhancement Configurator UI as a resource
+  server.resource(
+    "enhance-config",
+    "ui://enhance/config",
+    {
+      description: "Interactive Enhancement Configurator UI for configuring upscale parameters",
+      mimeType: "text/html",
+    },
+    async () => ({
+      contents: [
+        {
+          uri: "ui://enhance/config",
+          mimeType: "text/html",
+          text: getConfigHtml(),
+        },
+      ],
+    }),
+  );
 
   server.tool(
     "upscale",

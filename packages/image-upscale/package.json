@@ -11,7 +11,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && mkdir -p dist/apps && cp src/apps/config.html dist/apps/",
     "dev": "tsc -p tsconfig.json --watch",
     "start": "node dist/main.js"
   },
@@ -22,7 +22,8 @@
     "enhance",
     "topaz",
     "ai",
-    "super-resolution"
+    "super-resolution",
+    "mcp-server"
   ],
   "author": "Topaz Labs <hello@topazlabs.com>",
   "license": "MIT",
@@ -33,5 +34,11 @@
   "devDependencies": {
     "@types/node": "^22.19.11",
     "typescript": "5.7"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/topazlabs/topaz-mcp.git",
+    "directory": "packages/image-upscale"
+  },
+  "homepage": "https://github.com/topazlabs/topaz-mcp/tree/main/packages/image-upscale#readme"
 }

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enhancement Configurator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a2e;--surface:#16213e;--surface2:#0f3460;--accent:#e94560;
+  --accent-hover:#ff6b81;--text:#eee;--text-dim:#999;--border:#2a2a4a;
+  --input-bg:#0d1b2a;--radius:8px;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text)}
+body{padding:16px;overflow-y:auto}
+h1{font-size:18px;font-weight:600;margin-bottom:16px;color:var(--accent)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:10px;font-weight:600}
+label{display:block;font-size:13px;margin-bottom:4px;color:var(--text-dim)}
+select,input[type=text],input[type=number],textarea{
+  width:100%;padding:8px 10px;background:var(--input-bg);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);font-size:13px;outline:none;transition:border .2s
+}
+select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px;font-family:inherit}
+.model-desc{font-size:11px;color:var(--text-dim);margin-top:2px;font-style:italic}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>*{flex:1}
+.presets{display:flex;gap:6px;margin-top:8px}
+.presets button{
+  flex:1;padding:6px 0;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);font-size:12px;cursor:pointer;transition:all .15s
+}
+.presets button:hover{background:var(--accent);border-color:var(--accent)}
+.lock-btn{
+  width:36px;height:36px;flex:none;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text);transition:all .15s
+}
+.lock-btn.locked{color:var(--accent);border-color:var(--accent)}
+.slider-group{margin-bottom:10px}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.slider-header label{margin:0}
+.slider-val{font-size:12px;color:var(--accent);font-weight:600;min-width:32px;text-align:right}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--input-bg);
+  outline:none;border:none;padding:0
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer
+}
+.toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.toggle{
+  position:relative;width:40px;height:22px;background:var(--input-bg);border-radius:11px;
+  cursor:pointer;border:1px solid var(--border);flex-shrink:0;transition:background .2s
+}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle::after{
+  content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .2s
+}
+.toggle.on::after{transform:translateX(18px)}
+.toggle-label{font-size:13px}
+.format-row{display:flex;gap:6px}
+.format-btn{
+  flex:1;padding:8px 0;background:var(--input-bg);border:1px solid var(--border);
+  border-radius:6px;color:var(--text-dim);font-size:12px;cursor:pointer;text-align:center;
+  transition:all .15s;font-weight:500
+}
+.format-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.info-bar{
+  background:var(--surface2);border-radius:6px;padding:10px 12px;font-size:12px;
+  color:var(--text-dim);display:flex;justify-content:space-between;margin-bottom:12px
+}
+.submit-btn{
+  width:100%;padding:12px;background:var(--accent);border:none;border-radius:var(--radius);
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;
+  letter-spacing:.5px
+}
+.submit-btn:hover{background:var(--accent-hover)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<h1>🔧 Enhancement Configurator</h1>
+
+<!-- Model Selection -->
+<div class="section">
+  <div class="section-title">Model</div>
+  <select id="model-select">
+    <option value="Standard V2">Standard V2</option>
+    <option value="Low Resolution">Low Resolution</option>
+    <option value="Wonder">Wonder</option>
+    <option value="Bloom">Bloom</option>
+    <option value="CGI">CGI</option>
+  </select>
+  <div class="model-desc" id="model-desc">General-purpose upscaling, fast, high fidelity</div>
+</div>
+
+<!-- Output Dimensions -->
+<div class="section">
+  <div class="section-title">Output Dimensions</div>
+  <div class="row">
+    <div><label>Width</label><input type="number" id="out-w" min="1" max="32000" placeholder="Auto"></div>
+    <button class="lock-btn locked" id="lock-btn" title="Lock aspect ratio">🔗</button>
+    <div><label>Height</label><input type="number" id="out-h" min="1" max="32000" placeholder="Auto"></div>
+  </div>
+  <div class="presets">
+    <button data-preset="2x">2×</button>
+    <button data-preset="4x">4×</button>
+    <button data-preset="4k">4K</button>
+    <button data-preset="8k">8K</button>
+  </div>
+</div>
+
+<!-- Model Parameters -->
+<div class="section" id="params-section">
+  <div class="section-title">Parameters</div>
+  <div id="params-container"></div>
+</div>
+
+<!-- Output Format -->
+<div class="section">
+  <div class="section-title">Output Format</div>
+  <div class="format-row">
+    <button class="format-btn active" data-fmt="png">PNG</button>
+    <button class="format-btn" data-fmt="jpeg">JPEG</button>
+    <button class="format-btn" data-fmt="tiff">TIFF</button>
+    <button class="format-btn" data-fmt="webp">WebP</button>
+  </div>
+</div>
+
+<!-- Info -->
+<div class="info-bar">
+  <span id="info-model">Model: Standard V2</span>
+  <span id="info-output">Output: Auto × Auto</span>
+</div>
+
+<button class="submit-btn" id="submit-btn">✨ Enhance Image</button>
+
+<script>
+const MODELS = {
+  'Standard V2': { desc: 'General-purpose upscaling, fast, high fidelity', params: ['sharpen','denoise','fix_compression','face_enhancement'] },
+  'Low Resolution': { desc: 'Optimized for small/low-quality inputs', params: [] },
+  'Wonder': { desc: 'AI restoration with creative enhancement', params: ['creativity_wonder','texture','prompt','autoprompt'] },
+  'Bloom': { desc: 'Prompt-guided artistic enhancement', params: ['prompt','creativity_bloom'] },
+  'CGI': { desc: 'Optimized for renders, game assets, digital art', params: ['sharpen','denoise'] },
+};
+
+const PARAM_DEFS = {
+  sharpen: { type:'slider', label:'Sharpen', min:0, max:1, step:0.01, default:0.5 },
+  denoise: { type:'slider', label:'Denoise', min:0, max:1, step:0.01, default:0.3 },
+  fix_compression: { type:'slider', label:'Fix Compression', min:0, max:1, step:0.01, default:0 },
+  face_enhancement: { type:'toggle_slider', label:'Face Enhancement', sliderLabel:'Strength', min:0, max:1, step:0.01, default:0.5 },
+  creativity_wonder: { type:'slider', label:'Creativity', min:1, max:6, step:1, default:3 },
+  creativity_bloom: { type:'slider', label:'Creativity', min:1, max:6, step:1, default:3 },
+  texture: { type:'slider', label:'Texture', min:1, max:5, step:1, default:3 },
+  prompt: { type:'textarea', label:'Prompt', placeholder:'Describe the desired enhancement...' },
+  autoprompt: { type:'toggle', label:'Auto-Prompt', default:true },
+};
+
+// State
+let state = {
+  model: 'Standard V2', outputWidth: null, outputHeight: null,
+  aspectLocked: true, format: 'png', params: {}
+};
+
+const $ = id => document.getElementById(id);
+const modelSelect = $('model-select');
+const modelDesc = $('model-desc');
+const outW = $('out-w');
+const outH = $('out-h');
+const lockBtn = $('lock-btn');
+const paramsContainer = $('params-container');
+
+// Model descriptions
+const descriptions = Object.fromEntries(Object.entries(MODELS).map(([k,v])=>[k,v.desc]));
+
+modelSelect.addEventListener('change', () => {
+  state.model = modelSelect.value;
+  modelDesc.textContent = descriptions[state.model];
+  renderParams();
+  updateInfo();
+});
+
+// Aspect ratio lock
+lockBtn.addEventListener('click', () => {
+  state.aspectLocked = !state.aspectLocked;
+  lockBtn.classList.toggle('locked', state.aspectLocked);
+  lockBtn.textContent = state.aspectLocked ? '🔗' : '🔓';
+});
+
+// Dimension inputs
+outW.addEventListener('input', () => {
+  state.outputWidth = outW.value ? parseInt(outW.value) : null;
+  if (state.aspectLocked && state.outputWidth && state.outputHeight) {
+    // keep ratio from current values
+  }
+  updateInfo();
+});
+outH.addEventListener('input', () => {
+  state.outputHeight = outH.value ? parseInt(outH.value) : null;
+  updateInfo();
+});
+
+// Presets
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.preset;
+    if (p === '2x') { outW.value = ''; outH.value = ''; outW.placeholder = '2× input'; outH.placeholder = '2× input'; state.outputWidth = null; state.outputHeight = null; state._scale = 2; }
+    else if (p === '4x') { outW.value = ''; outH.value = ''; outW.placeholder = '4× input'; outH.placeholder = '4× input'; state.outputWidth = null; state.outputHeight = null; state._scale = 4; }
+    else if (p === '4k') { outW.value = 3840; outH.value = 2160; state.outputWidth = 3840; state.outputHeight = 2160; state._scale = null; }
+    else if (p === '8k') { outW.value = 7680; outH.value = 4320; state.outputWidth = 7680; state.outputHeight = 4320; state._scale = null; }
+    updateInfo();
+  });
+});
+
+// Format buttons
+document.querySelectorAll('[data-fmt]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-fmt]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.format = btn.dataset.fmt;
+    updateInfo();
+  });
+});
+
+function renderParams() {
+  paramsContainer.innerHTML = '';
+  const model = MODELS[state.model];
+  if (!model || model.params.length === 0) {
+    paramsContainer.innerHTML = '<div style="color:var(--text-dim);font-size:12px;font-style:italic">No adjustable parameters for this model.</div>';
+    return;
+  }
+  state.params = {};
+  model.params.forEach(key => {
+    const def = PARAM_DEFS[key];
+    if (!def) return;
+
+    if (def.type === 'slider') {
+      state.params[key] = def.default;
+      const div = document.createElement('div');
+      div.className = 'slider-group';
+      div.innerHTML = `
+        <div class="slider-header"><label>${def.label}</label><span class="slider-val">${def.default}</span></div>
+        <input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${def.default}">
+      `;
+      const range = div.querySelector('input[type=range]');
+      const val = div.querySelector('.slider-val');
+      range.addEventListener('input', () => {
+        const v = parseFloat(range.value);
+        state.params[key] = v;
+        val.textContent = Number.isInteger(v) ? v : v.toFixed(2);
+      });
+      paramsContainer.appendChild(div);
+    }
+    else if (def.type === 'toggle_slider') {
+      state.params[key] = false;
+      state.params[key + '_strength'] = def.default;
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div class="toggle-row">
+          <div class="toggle" id="toggle-${key}"></div>
+          <span class="toggle-label">${def.label}</span>
+        </div>
+        <div class="slider-group hidden" id="slider-${key}">
+          <div class="slider-header"><label>${def.sliderLabel}</label><span class="slider-val">${def.default}</span></div>
+          <input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${def.default}">
+        </div>
+      `;
+      const toggle = div.querySelector('.toggle');
+      const sliderGroup = div.querySelector('.slider-group');
+      const range = div.querySelector('input[type=range]');
+      const val = div.querySelector('.slider-val');
+      toggle.addEventListener('click', () => {
+        const on = !toggle.classList.contains('on');
+        toggle.classList.toggle('on', on);
+        sliderGroup.classList.toggle('hidden', !on);
+        state.params[key] = on;
+      });
+      range.addEventListener('input', () => {
+        const v = parseFloat(range.value);
+        state.params[key + '_strength'] = v;
+        val.textContent = v.toFixed(2);
+      });
+      paramsContainer.appendChild(div);
+    }
+    else if (def.type === 'textarea') {
+      state.params[key] = '';
+      const div = document.createElement('div');
+      div.style.marginBottom = '10px';
+      div.innerHTML = `<label>${def.label}</label><textarea placeholder="${def.placeholder || ''}"></textarea>`;
+      div.querySelector('textarea').addEventListener('input', e => { state.params[key] = e.target.value; });
+      paramsContainer.appendChild(div);
+    }
+    else if (def.type === 'toggle') {
+      state.params[key] = def.default ?? false;
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="toggle-row"><div class="toggle ${def.default ? 'on' : ''}"></div><span class="toggle-label">${def.label}</span></div>`;
+      const toggle = div.querySelector('.toggle');
+      toggle.addEventListener('click', () => {
+        const on = !toggle.classList.contains('on');
+        toggle.classList.toggle('on', on);
+        state.params[key] = on;
+      });
+      paramsContainer.appendChild(div);
+    }
+  });
+}
+
+function updateInfo() {
+  $('info-model').textContent = `Model: ${state.model}`;
+  const w = state.outputWidth || (state._scale ? `${state._scale}×` : 'Auto');
+  const h = state.outputHeight || (state._scale ? `${state._scale}×` : 'Auto');
+  $('info-output').textContent = `Output: ${w} × ${h} • ${state.format.toUpperCase()}`;
+}
+
+// Submit
+$('submit-btn').addEventListener('click', () => {
+  const toolParams = { model: state.model, output_format: state.format };
+  if (state.outputWidth) toolParams.output_width = state.outputWidth;
+  if (state.outputHeight) toolParams.output_height = state.outputHeight;
+
+  // Map params
+  const p = state.params;
+  if (p.sharpen !== undefined) toolParams.sharpen = p.sharpen;
+  if (p.denoise !== undefined) toolParams.denoise = p.denoise;
+  if (p.fix_compression !== undefined) toolParams.fix_compression = p.fix_compression;
+  if (p.face_enhancement) { toolParams.face_enhancement = true; toolParams.face_enhancement_strength = p.face_enhancement_strength; }
+  if (p.creativity_wonder !== undefined) toolParams.creativity = p.creativity_wonder;
+  if (p.creativity_bloom !== undefined) toolParams.creativity = p.creativity_bloom;
+  if (p.texture !== undefined) toolParams.texture = p.texture;
+  if (p.prompt) toolParams.prompt = p.prompt;
+  if (p.autoprompt !== undefined) toolParams.autoprompt = p.autoprompt;
+
+  // Communicate to host
+  if (typeof window !== 'undefined' && window.parent !== window) {
+    window.parent.postMessage({ type: 'topaz:enhance:submit', params: toolParams }, '*');
+  }
+  // Also try MCP Apps API
+  if (typeof app !== 'undefined' && app.callServerTool) {
+    app.callServerTool('upscale', toolParams);
+  }
+});
+
+// Init
+renderParams();
+updateInfo();
+
+// Load injected config if present
+if (window.__ENHANCE_CONFIG__) {
+  const cfg = window.__ENHANCE_CONFIG__;
+  if (cfg.model && MODELS[cfg.model]) { modelSelect.value = cfg.model; state.model = cfg.model; modelDesc.textContent = descriptions[cfg.model]; renderParams(); }
+  if (cfg.output_width) { outW.value = cfg.output_width; state.outputWidth = cfg.output_width; }
+  if (cfg.output_height) { outH.value = cfg.output_height; state.outputHeight = cfg.output_height; }
+  if (cfg.output_format) { state.format = cfg.output_format; document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('active', b.dataset.fmt === cfg.output_format)); }
+  updateInfo();
+}
+</script>
+</body>
+</html>
