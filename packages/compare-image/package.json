@@ -23,7 +23,8 @@
     "compare",
     "before-after",
     "viewer",
-    "topaz"
+    "topaz",
+    "mcp-server"
   ],
   "author": "Topaz Labs <hello@topazlabs.com>",
   "license": "MIT",
@@ -35,5 +36,11 @@
     "typescript": "^5.7.3",
     "vite": "^6.1.0",
     "vite-plugin-singlefile": "^2.0.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/topazlabs/topaz-mcp.git",
+    "directory": "packages/compare-image"
+  },
+  "homepage": "https://github.com/topazlabs/topaz-mcp/tree/main/packages/compare-image#readme"
 }

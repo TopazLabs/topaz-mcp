@@ -1,21 +1,130 @@
-# @topaz — MCP Server Ecosystem
+# @topaz — MCP Servers for Image & Video
 
-AI-powered image and video tools for any MCP client (Claude, ChatGPT, VS Code, Cursor).
+**Give your AI real eyes and hands for media.** The `@topaz` ecosystem is a collection of [Model Context Protocol](https://modelcontextprotocol.io) (MCP) servers that let LLMs like Claude inspect, transform, compare, and enhance images and videos — all from natural language.
 
-## Free Tools (no API key)
-- `@topaz/compare-image` — Before/after image comparison viewer
-- `@topaz/compare-video` — Before/after video comparison viewer
-- `@topaz/image-info` — Deep image metadata and quality analysis
-- `@topaz/image-convert` — Format conversion (HEIC, WebP, RAW, TIFF)
-- `@topaz/image-resize` — Smart resize with presets
-- `@topaz/image-diff` — Pixel-level image diff
-- `@topaz/color-palette` — Extract colors and palettes
+Built by [Topaz Labs](https://www.topazlabs.com), the company behind industry-leading AI upscaling and enhancement tools.
 
-## Pro Tools (Topaz API key required)
-- `@topaz/image-upscale` — AI image enhancement and upscaling
-- `@topaz/video-upscale` — AI video enhancement and upscaling
+---
 
-Built by [Topaz Labs](https://topazlabs.com) — Emmy Award-winning AI enhancement.
+## Packages
+
+| Package | Description | Tier | Tools |
+|---------|-------------|------|------:|
+| [`@topaz/image-info`](packages/image-info) | Deep image metadata analysis (EXIF, dimensions, color space) | Free | 1 |
+| [`@topaz/image-convert`](packages/image-convert) | Format conversion (JPEG, PNG, WebP, AVIF, TIFF) | Free | 1 |
+| [`@topaz/image-resize`](packages/image-resize) | Smart resize with social media presets | Free | 1 |
+| [`@topaz/image-diff`](packages/image-diff) | Pixel-level image comparison and diff maps | Free | 1 |
+| [`@topaz/color-palette`](packages/color-palette) | Extract dominant colors and generate palettes | Free | 1 |
+| [`@topaz/compare-image`](packages/compare-image) | Before/after image comparison with interactive slider UI | Free | 1 |
+| [`@topaz/compare-video`](packages/compare-video) | Before/after video comparison with frame extraction | Free | 1 |
+| [`@topaz/image-upscale`](packages/image-upscale) | AI upscaling, denoising, and sharpening via Topaz API | Paid | 5 |
+| [`@topaz/video-upscale`](packages/video-upscale) | AI video enhancement and upscaling via Topaz API | Paid | 3 |
+
+**Free** packages run entirely locally using [sharp](https://sharp.pixelplumbing.com). **Paid** packages call the [Topaz Labs API](https://www.topazlabs.com) and require an API key.
+
+---
+
+## Quick Start
+
+Every package is a standalone MCP server. Run any of them with `npx`:
+
+```bash
+npx @topaz/image-upscale
+```
+
+No install required. The server starts on stdio and is ready to connect to any MCP client.
+
+### Claude Desktop Configuration
+
+Add any combination of servers to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "topaz-image-info": {
+      "command": "npx",
+      "args": ["-y", "@topaz/image-info"]
+    },
+    "topaz-image-convert": {
+      "command": "npx",
+      "args": ["-y", "@topaz/image-convert"]
+    },
+    "topaz-image-resize": {
+      "command": "npx",
+      "args": ["-y", "@topaz/image-resize"]
+    },
+    "topaz-image-diff": {
+      "command": "npx",
+      "args": ["-y", "@topaz/image-diff"]
+    },
+    "topaz-color-palette": {
+      "command": "npx",
+      "args": ["-y", "@topaz/color-palette"]
+    },
+    "topaz-compare-image": {
+      "command": "npx",
+      "args": ["-y", "@topaz/compare-image"]
+    },
+    "topaz-compare-video": {
+      "command": "npx",
+      "args": ["-y", "@topaz/compare-video"]
+    },
+    "topaz-image-upscale": {
+      "command": "npx",
+      "args": ["-y", "@topaz/image-upscale"],
+      "env": {
+        "TOPAZ_API_KEY": "your-api-key"
+      }
+    },
+    "topaz-video-upscale": {
+      "command": "npx",
+      "args": ["-y", "@topaz/video-upscale"],
+      "env": {
+        "TOPAZ_API_KEY": "your-api-key"
+      }
+    }
+  }
+}
+```
+
+> **Tip:** You don't need all of them — pick just the servers you need.
+
+---
+
+## Image Upscale — Models Reference
+
+The `@topaz/image-upscale` server exposes an `upscale` tool that auto-selects the best model, or you can specify one directly:
+
+| Model | Best For | Max Scale | Creativity | Notes |
+|-------|----------|-----------|------------|-------|
+| **Standard V2** | General-purpose upscaling | 16× | — | Default. Great for photos, screenshots, web images |
+| **Low Resolution** | Very small / heavily compressed images | 16× | — | Recovers detail from tiny sources |
+| **Wonder** | Generative upscaling with prompt support | 16× | 1–6 | AI-generates new detail guided by text prompt |
+| **Bloom** | Portrait and people photos | 16× | 1–6 | Optimized for skin, hair, and facial features |
+| **CGI** | 3D renders, game screenshots, digital art | 16× | 1–6 | Clean upscaling for synthetic/CG imagery |
+
+Additional tools: `denoise` (Normal, Strong, Extreme, Nyx High Fidelity), `sharpen` (Standard, Strong, Lens Blur, Motion Blur), `status`, and `models`.
+
+---
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Build all packages
+npm run build
+
+# Build a single package
+cd packages/image-info
+npm run build
+```
+
+Each package is a self-contained TypeScript project with its own `tsconfig.json`.
+
+---
 
 ## License
-MIT
+
+[MIT](LICENSE) — Copyright (c) 2026 Topaz Labs, Inc.

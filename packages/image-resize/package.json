@@ -20,7 +20,8 @@
     "resize",
     "preset",
     "social-media",
-    "topaz"
+    "topaz",
+    "mcp-server"
   ],
   "author": "Topaz Labs <hello@topazlabs.com>",
   "license": "MIT",
@@ -35,5 +36,11 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/topazlabs/topaz-mcp.git",
+    "directory": "packages/image-resize"
+  },
+  "homepage": "https://github.com/topazlabs/topaz-mcp/tree/main/packages/image-resize#readme"
 }

@@ -19,7 +19,8 @@
     "image",
     "diff",
     "comparison",
-    "topaz"
+    "topaz",
+    "mcp-server"
   ],
   "author": "Topaz Labs <hello@topazlabs.com>",
   "license": "MIT",
@@ -34,5 +35,11 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/topazlabs/topaz-mcp.git",
+    "directory": "packages/image-diff"
+  },
+  "homepage": "https://github.com/topazlabs/topaz-mcp/tree/main/packages/image-diff#readme"
 }

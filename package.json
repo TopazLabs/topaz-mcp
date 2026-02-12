@@ -1,0 +1,22 @@
+{
+  "name": "@topaz/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Topaz Labs MCP server ecosystem — AI-powered image and video tools for LLMs",
+  "license": "MIT",
+  "author": "Topaz Labs <hello@topazlabs.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/topazlabs/topaz-mcp.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm --workspaces run build",
+    "lint": "npm --workspaces run lint --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
