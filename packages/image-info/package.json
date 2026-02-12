@@ -1,0 +1,38 @@
+{
+  "name": "@topaz/image-info",
+  "version": "0.1.0",
+  "description": "Deep image metadata analysis — free MCP server",
+  "type": "module",
+  "bin": {
+    "topaz-image-info": "./dist/main.js"
+  },
+  "main": "./dist/main.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  },
+  "keywords": [
+    "mcp",
+    "image",
+    "metadata",
+    "exif",
+    "topaz"
+  ],
+  "author": "Topaz Labs <hello@topazlabs.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "sharp": "^0.33.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare</title>
+  <link rel="stylesheet" href="./viewer.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="toolbar">
+      <div id="labels-bar">
+        <span id="label-before" class="label">Before</span>
+        <span id="label-after" class="label">After</span>
+      </div>
+      <div id="controls">
+        <button id="btn-before" title="Show Before">◀ Before</button>
+        <button id="btn-split" class="active" title="Split View">Split</button>
+        <button id="btn-after" title="Show After">After ▶</button>
+        <span class="separator"></span>
+        <button id="btn-zoom-in" title="Zoom In">+</button>
+        <span id="zoom-level">100%</span>
+        <button id="btn-zoom-out" title="Zoom Out">−</button>
+        <button id="btn-zoom-fit" title="Fit">Fit</button>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="canvas">
+        <img id="img-after" alt="After" />
+        <div id="clip-before">
+          <img id="img-before" alt="Before" />
+        </div>
+        <div id="slider">
+          <div id="slider-line"></div>
+          <div id="slider-handle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M9 18L3 12L9 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 6L21 12L15 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="meta-bar">
+      <span id="meta-before"></span>
+      <span id="meta-after"></span>
+    </div>
+  </div>
+  <script type="module" src="./viewer.ts"></script>
+</body>
+</html>

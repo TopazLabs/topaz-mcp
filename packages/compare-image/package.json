@@ -1,0 +1,39 @@
+{
+  "name": "@topaz/compare-image",
+  "version": "0.1.0",
+  "description": "Before/after image comparison viewer — free MCP server with interactive slider UI",
+  "type": "module",
+  "bin": {
+    "topaz-compare-image": "./dist/main.js"
+  },
+  "main": "./dist/main.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build:app": "npx --no-install vite build",
+    "build:server": "npx --no-install tsc -p tsconfig.server.json",
+    "build": "npm run build:app && npm run build:server",
+    "dev": "node --loader ts-node/esm src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "keywords": [
+    "mcp",
+    "image",
+    "compare",
+    "before-after",
+    "viewer",
+    "topaz"
+  ],
+  "author": "Topaz Labs <hello@topazlabs.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}
