@@ -7,12 +7,20 @@ import https from "node:https";
 import http from "node:http";
 import os from "node:os";
 
-async function fetchUrl(url: string): Promise<Buffer> {
+async function fetchUrl(url: string, redirectCount = 0): Promise<Buffer> {
+  if (redirectCount > 5) {
+    throw new Error("Too many redirects (max 5)");
+  }
   return new Promise((resolve, reject) => {
     const mod = url.startsWith("https") ? https : http;
     mod.get(url, (res) => {
       if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        fetchUrl(res.headers.location).then(resolve, reject);
+        fetchUrl(res.headers.location, redirectCount + 1).then(resolve, reject);
+        return;
+      }
+      if (res.statusCode && (res.statusCode < 200 || res.statusCode >= 300)) {
+        reject(new Error(`HTTP error ${res.statusCode} fetching ${url}`));
+        res.resume();
         return;
       }
       const chunks: Buffer[] = [];
