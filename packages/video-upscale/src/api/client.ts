@@ -2,7 +2,10 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { VideoEnhanceRequest, ProcessResponse, StatusResponse } from "./types.js";
 
-const BASE_URL = "https://api.topazlabs.com/v1";
+const BASE_URL = "https://api.topazlabs.com/image/v1";
+
+/** Maximum file size for video upload (500 MB). */
+const MAX_VIDEO_FILE_SIZE = 500 * 1024 * 1024;
 
 function getApiKey(): string {
   const key = process.env.TOPAZ_API_KEY;
@@ -25,6 +28,15 @@ function buildFormData(
   videoPath: string,
   params: Record<string, unknown>,
 ): FormData {
+  // Check file size before reading into memory
+  const stat = fs.statSync(videoPath);
+  if (stat.size > MAX_VIDEO_FILE_SIZE) {
+    throw new Error(
+      `Video file is ${(stat.size / (1024 * 1024)).toFixed(0)} MB, which exceeds the ${MAX_VIDEO_FILE_SIZE / (1024 * 1024)} MB limit. ` +
+      `Please use a smaller file or provide a URL instead.`,
+    );
+  }
+
   const form = new FormData();
   const buf = fs.readFileSync(videoPath);
   const ext = path.extname(videoPath).toLowerCase().replace(".", "") || "mp4";
@@ -53,7 +65,7 @@ export async function submitEnhance(
   sourceUrl: string | undefined,
   req: VideoEnhanceRequest,
 ): Promise<ProcessResponse> {
-  const url = `${BASE_URL}/video/enhance`;
+  const url = `${BASE_URL}/video/enhance/async`;
   const { source_url: _su, ...params } = req;
   let res: Response;
 
@@ -82,9 +94,16 @@ export async function getStatus(processId: string): Promise<StatusResponse> {
 }
 
 export async function downloadResult(processId: string, outputPath: string): Promise<string> {
-  const res = await fetch(`${BASE_URL}/video/download/${processId}`, { headers: headers() });
-  await checkResponse(res);
-  const buf = Buffer.from(await res.arrayBuffer());
+  // Two-step download: get download URL, then fetch the file
+  const metaRes = await fetch(`${BASE_URL}/video/download/${processId}`, { headers: headers() });
+  await checkResponse(metaRes);
+  const { download_url } = (await metaRes.json()) as { download_url: string };
+
+  const fileRes = await fetch(download_url);
+  if (!fileRes.ok) {
+    throw new Error(`Failed to download video: ${fileRes.status} ${fileRes.statusText}`);
+  }
+  const buf = Buffer.from(await fileRes.arrayBuffer());
   fs.writeFileSync(outputPath, buf);
   return outputPath;
 }

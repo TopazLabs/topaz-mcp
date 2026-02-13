@@ -15,7 +15,7 @@ export interface ProcessResponse {
 
 export interface StatusResponse {
   process_id: string;
-  status: "pending" | "processing" | "completed" | "failed";
+  status: "Pending" | "Processing" | "Completed" | "Failed" | "Cancelled";
   progress?: number;
   eta_seconds?: number;
   error?: string;

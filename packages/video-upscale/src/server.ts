@@ -65,6 +65,7 @@ export function createServer(): McpServer {
     "Check the progress and status of a Topaz video processing job. If completed, downloads the result.",
     {
       process_id: z.string().describe("Process ID from a previous job submission"),
+      output_format: z.enum(["mp4", "mov", "mkv"]).optional().default("mp4").describe("Expected output format (used for file extension when downloading)"),
     },
     async (params) => {
       try {
@@ -85,8 +86,9 @@ export function createServer(): McpServer {
           lines.push(`Error: ${status.error}`);
         }
 
-        if (status.status === "completed") {
-          const outputPath = path.join(os.tmpdir(), `topaz-video-${status.process_id}.mp4`);
+        if (status.status === "Completed") {
+          const ext = params.output_format ?? "mp4";
+          const outputPath = path.join(os.tmpdir(), `topaz-video-${status.process_id}.${ext}`);
           await downloadResult(status.process_id, outputPath);
           lines.push(`Output: ${outputPath}`);
         }

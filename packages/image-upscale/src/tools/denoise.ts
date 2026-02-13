@@ -17,7 +17,7 @@ export async function handleDenoise(input: DenoiseInput): Promise<string> {
 
   const status = await pollUntilComplete(process_id);
 
-  if (status.status === "failed") {
+  if (status.status === "Failed") {
     return `❌ Denoise failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 

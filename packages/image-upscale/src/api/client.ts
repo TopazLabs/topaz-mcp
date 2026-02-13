@@ -2,7 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { UpscaleRequest, DenoiseRequest, SharpenRequest, ProcessResponse, StatusResponse } from "./types.js";
 
-const BASE_URL = "https://api.topazlabs.com/v1";
+const BASE_URL = "https://api.topazlabs.com/image/v1";
+
+/** Generative enhance models that use /enhance-gen/async */
+const GENERATIVE_ENHANCE_MODELS = new Set(["Redefine", "Recovery V2", "Standard MAX", "Wonder", "Bloom"]);
+
+/** Generative sharpen models that use /sharpen-gen/async */
+const GENERATIVE_SHARPEN_MODELS = new Set(["Super Focus V2"]);
 
 function getApiKey(): string {
   const key = process.env.TOPAZ_API_KEY;
@@ -91,7 +97,9 @@ export async function submitUpscale(
   req: UpscaleRequest,
 ): Promise<ProcessResponse> {
   const { source_url: _su, ...params } = req;
-  return submitJob("/enhance", imagePath, sourceUrl, params);
+  const isGen = req.model ? GENERATIVE_ENHANCE_MODELS.has(req.model) : false;
+  const endpoint = isGen ? "/enhance-gen/async" : "/enhance/async";
+  return submitJob(endpoint, imagePath, sourceUrl, params);
 }
 
 export async function submitDenoise(
@@ -100,7 +108,7 @@ export async function submitDenoise(
   req: DenoiseRequest,
 ): Promise<ProcessResponse> {
   const { source_url: _su, ...params } = req;
-  return submitJob("/denoise", imagePath, sourceUrl, params);
+  return submitJob("/denoise/async", imagePath, sourceUrl, params);
 }
 
 export async function submitSharpen(
@@ -109,7 +117,9 @@ export async function submitSharpen(
   req: SharpenRequest,
 ): Promise<ProcessResponse> {
   const { source_url: _su, ...params } = req;
-  return submitJob("/sharpen", imagePath, sourceUrl, params);
+  const isGen = req.model ? GENERATIVE_SHARPEN_MODELS.has(req.model) : false;
+  const endpoint = isGen ? "/sharpen-gen/async" : "/sharpen/async";
+  return submitJob(endpoint, imagePath, sourceUrl, params);
 }
 
 export async function getStatus(processId: string): Promise<StatusResponse> {
@@ -126,7 +136,7 @@ export async function pollUntilComplete(
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const status = await getStatus(processId);
-    if (status.status === "completed" || status.status === "failed") {
+    if (status.status === "Completed" || status.status === "Failed" || status.status === "Cancelled") {
       return status;
     }
     await new Promise((r) => setTimeout(r, intervalMs));
@@ -135,9 +145,16 @@ export async function pollUntilComplete(
 }
 
 export async function downloadResult(processId: string, outputPath: string): Promise<string> {
-  const res = await fetch(`${BASE_URL}/download/${processId}`, { headers: headers() });
-  await checkResponse(res);
-  const buf = Buffer.from(await res.arrayBuffer());
+  // Two-step download: get download URL, then fetch the file
+  const metaRes = await fetch(`${BASE_URL}/download/${processId}`, { headers: headers() });
+  await checkResponse(metaRes);
+  const { download_url } = (await metaRes.json()) as { download_url: string };
+
+  const fileRes = await fetch(download_url);
+  if (!fileRes.ok) {
+    throw new Error(`Failed to download file: ${fileRes.status} ${fileRes.statusText}`);
+  }
+  const buf = Buffer.from(await fileRes.arrayBuffer());
   fs.writeFileSync(outputPath, buf);
   return outputPath;
 }

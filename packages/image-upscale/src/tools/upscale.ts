@@ -36,7 +36,7 @@ export async function handleUpscale(input: UpscaleInput): Promise<string> {
   const { process_id } = await submitUpscale(input.image, input.url, req);
   const status = await pollUntilComplete(process_id);
 
-  if (status.status === "failed") {
+  if (status.status === "Failed") {
     return `❌ Enhancement failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 

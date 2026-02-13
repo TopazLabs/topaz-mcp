@@ -17,7 +17,7 @@ export async function handleSharpen(input: SharpenInput): Promise<string> {
 
   const status = await pollUntilComplete(process_id);
 
-  if (status.status === "failed") {
+  if (status.status === "Failed") {
     return `❌ Sharpen failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 
