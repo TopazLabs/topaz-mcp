@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, statSync, readFileSync, mkdirSync } from "node:fs";
 import { resolve, join, basename, extname } from "node:path";
 import { tmpdir } from "node:os";
@@ -16,7 +16,7 @@ interface VideoMeta {
 
 function hasFfmpeg(): boolean {
   try {
-    execSync("ffmpeg -version", { stdio: "pipe" });
+    execFileSync("ffmpeg", ["-version"], { stdio: "pipe" });
     return true;
   } catch {
     return false;
@@ -35,8 +35,9 @@ function isUrl(s: string): boolean {
 }
 
 function getVideoMeta(input: string): VideoMeta {
-  const probe = execSync(
-    `ffprobe -v quiet -print_format json -show_format -show_streams "${input}"`,
+  const probe = execFileSync(
+    "ffprobe",
+    ["-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", input],
     { encoding: "utf-8", maxBuffer: 10 * 1024 * 1024 },
   );
   const data = JSON.parse(probe);
@@ -60,15 +61,17 @@ function getVideoMeta(input: string): VideoMeta {
 }
 
 function extractFrame(input: string, outputPath: string, timeSec = 1): void {
-  execSync(
-    `ffmpeg -y -ss ${timeSec} -i "${input}" -frames:v 1 -q:v 2 "${outputPath}"`,
+  execFileSync(
+    "ffmpeg",
+    ["-y", "-ss", String(timeSec), "-i", input, "-frames:v", "1", "-q:v", "2", outputPath],
     { stdio: "pipe", maxBuffer: 10 * 1024 * 1024 },
   );
 }
 
 function createSideBySide(leftPath: string, rightPath: string, outputPath: string): void {
-  execSync(
-    `ffmpeg -y -i "${leftPath}" -i "${rightPath}" -filter_complex "[0][1]hstack=inputs=2" -q:v 2 "${outputPath}"`,
+  execFileSync(
+    "ffmpeg",
+    ["-y", "-i", leftPath, "-i", rightPath, "-filter_complex", "[0][1]hstack=inputs=2", "-q:v", "2", outputPath],
     { stdio: "pipe", maxBuffer: 10 * 1024 * 1024 },
   );
 }
