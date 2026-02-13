@@ -19,7 +19,13 @@ export const MODELS: ModelInfo[] = [
   { name: "Standard", category: "sharpen", description: "General-purpose sharpening for slightly soft images." },
   { name: "Strong", category: "sharpen", description: "Aggressive sharpening for very blurry images." },
   { name: "Lens Blur", category: "sharpen", description: "Corrects optical blur from lens defocus." },
+  { name: "Lens Blur V2", category: "sharpen", description: "Improved lens blur correction with better detail preservation." },
   { name: "Motion Blur", category: "sharpen", description: "Corrects motion blur from camera shake or subject movement." },
+  { name: "Natural", category: "sharpen", description: "Subtle, natural sharpening for portraits and natural scenes." },
+  { name: "Refocus", category: "sharpen", description: "Refocuses slightly soft or out-of-focus images." },
+  { name: "Wildlife", category: "sharpen", description: "Optimized sharpening for wildlife and nature photography." },
+  { name: "Portrait", category: "sharpen", description: "Face-aware sharpening optimized for portraits." },
+  { name: "Super Focus V2", category: "sharpen", description: "AI generative focus correction for severely out-of-focus images.", supports_creativity: true },
 
   // Denoise
   { name: "Normal", category: "denoise", description: "Light noise reduction preserving maximum detail." },
