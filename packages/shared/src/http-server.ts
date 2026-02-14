@@ -145,17 +145,39 @@ export async function startHttpServer(
     return true;
   }
 
-  function checkBodySize(req: IncomingMessage, res: ServerResponse): boolean {
-    const cl = parseInt(req.headers["content-length"] ?? "0", 10);
-    if (cl > MAX_BODY_SIZE) {
-      res.writeHead(413, { "Content-Type": "application/json" });
-      res.end(
-        JSON.stringify({
-          error: `Request body too large (max ${MAX_BODY_SIZE / (1024 * 1024)}MB)`,
-        }),
-      );
-      return false;
+  function enforceBodyLimit(req: IncomingMessage, res: ServerResponse): boolean {
+    // Quick reject if Content-Length is declared and too large
+    const cl = req.headers["content-length"];
+    if (cl !== undefined) {
+      const size = parseInt(cl, 10);
+      if (size > MAX_BODY_SIZE) {
+        res.writeHead(413, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            error: `Request body too large (max ${MAX_BODY_SIZE / (1024 * 1024)}MB)`,
+          }),
+        );
+        return false;
+      }
     }
+
+    // Also enforce during streaming (handles chunked transfer encoding)
+    let received = 0;
+    req.on("data", (chunk: Buffer) => {
+      received += chunk.length;
+      if (received > MAX_BODY_SIZE) {
+        req.destroy();
+        if (!res.headersSent) {
+          res.writeHead(413, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              error: `Request body too large (max ${MAX_BODY_SIZE / (1024 * 1024)}MB)`,
+            }),
+          );
+        }
+      }
+    });
+
     return true;
   }
 
@@ -190,7 +212,7 @@ export async function startHttpServer(
       if (!checkAuth(req, res)) return;
 
       // Body size
-      if (!checkBodySize(req, res)) return;
+      if (!enforceBodyLimit(req, res)) return;
 
       // MCP endpoint
       if (req.url === "/mcp") {

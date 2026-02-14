@@ -1,6 +1,7 @@
 export {
   fetchUrl,
   loadImage,
+  validateUrl,
   type FetchUrlOptions,
 } from "./fetch-url.js";
 

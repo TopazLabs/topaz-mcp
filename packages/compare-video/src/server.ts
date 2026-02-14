@@ -5,7 +5,7 @@ import { existsSync, statSync, readFileSync, mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { validateReadPath, toolError } from "@topaz/shared";
+import { validateReadPath, validateUrl, toolError } from "@topaz/shared";
 
 interface VideoMeta {
   width: number;
@@ -153,8 +153,22 @@ export function createServer(): McpServer {
           );
         }
 
-        const beforePath = isUrl(before) ? before : validateReadPath(before);
-        const afterPath = isUrl(after) ? after : validateReadPath(after);
+        let beforePath: string;
+        let afterPath: string;
+
+        if (isUrl(before)) {
+          await validateUrl(before);
+          beforePath = before;
+        } else {
+          beforePath = validateReadPath(before);
+        }
+
+        if (isUrl(after)) {
+          await validateUrl(after);
+          afterPath = after;
+        } else {
+          afterPath = validateReadPath(after);
+        }
 
         // Validate local files exist
         if (!isUrl(before) && !existsSync(beforePath)) {

@@ -66,7 +66,7 @@ function isPrivateIP(address: string): boolean {
 // DNS + SSRF validation
 // ---------------------------------------------------------------------------
 
-async function validateUrl(url: string): Promise<void> {
+export async function validateUrl(url: string): Promise<void> {
   let parsed: URL;
   try {
     parsed = new URL(url);
