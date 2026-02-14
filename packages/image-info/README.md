@@ -54,6 +54,24 @@ topaz-image-info
 
 Returns dimensions, format, color space, file size, EXIF/ICC info, noise estimate, quality estimate, and per-channel statistics.
 
+## HTTP Transport
+
+Run as a Streamable HTTP server for remote or browser-based MCP clients:
+
+```bash
+# Start HTTP server on port 3001 (default)
+npx @topaz/image-info --http
+
+# Custom port
+PORT=8080 npx @topaz/image-info --http
+```
+
+The server exposes:
+- `POST /mcp` — MCP Streamable HTTP messages
+- `GET /mcp` — SSE stream for server-initiated notifications
+- `DELETE /mcp` — Session close
+- `GET /health` — Health check (returns `200 OK`)
+
 ## License
 
 MIT

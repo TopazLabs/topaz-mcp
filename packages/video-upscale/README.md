@@ -48,3 +48,21 @@ List available video enhancement models. No input required.
   }
 }
 ```
+
+## HTTP Transport
+
+Run as a Streamable HTTP server for remote or browser-based MCP clients:
+
+```bash
+# Start HTTP server on port 3001 (default)
+TOPAZ_API_KEY=your_key npx @topaz/video-upscale --http
+
+# Custom port
+TOPAZ_API_KEY=your_key PORT=8080 npx @topaz/video-upscale --http
+```
+
+The server exposes:
+- `POST /mcp` — MCP Streamable HTTP messages
+- `GET /mcp` — SSE stream for server-initiated notifications
+- `DELETE /mcp` — Session close
+- `GET /health` — Health check (returns `200 OK`)

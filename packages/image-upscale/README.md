@@ -87,6 +87,24 @@ List all available models with descriptions.
 | Extreme | Severely noisy images |
 | Nyx High Fidelity | Night / low-light photography |
 
+## HTTP Transport
+
+Run as a Streamable HTTP server for remote or browser-based MCP clients:
+
+```bash
+# Start HTTP server on port 3001 (default)
+TOPAZ_API_KEY=your_key npx @topaz/image-upscale --http
+
+# Custom port
+TOPAZ_API_KEY=your_key PORT=8080 npx @topaz/image-upscale --http
+```
+
+The server exposes:
+- `POST /mcp` — MCP Streamable HTTP messages
+- `GET /mcp` — SSE stream for server-initiated notifications
+- `DELETE /mcp` — Session close
+- `GET /health` — Health check (returns `200 OK`)
+
 ## License
 
 MIT

@@ -38,3 +38,21 @@ Compares two videos by extracting a representative frame from each (at the 1-sec
   }
 }
 ```
+
+## HTTP Transport
+
+Run as a Streamable HTTP server for remote or browser-based MCP clients:
+
+```bash
+# Start HTTP server on port 3001 (default)
+npx @topaz/compare-video --http
+
+# Custom port
+PORT=8080 npx @topaz/compare-video --http
+```
+
+The server exposes:
+- `POST /mcp` — MCP Streamable HTTP messages
+- `GET /mcp` — SSE stream for server-initiated notifications
+- `DELETE /mcp` — Session close
+- `GET /health` — Health check (returns `200 OK`)

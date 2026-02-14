@@ -107,6 +107,44 @@ Additional tools: `denoise` (Normal, Strong, Extreme, Nyx High Fidelity), `sharp
 
 ---
 
+## HTTP Transport (Streamable HTTP)
+
+Every `@topaz` server supports the [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport for remote hosting, browser-based clients, and integration with platforms like the ChatGPT App Store and Claude Connectors Directory.
+
+### Quick Start
+
+Pass `--http` or set a `PORT` environment variable to switch from stdio to HTTP:
+
+```bash
+# Start any server in HTTP mode (default port 3001)
+npx @topaz/image-info --http
+
+# Custom port
+PORT=8080 npx @topaz/image-resize --http
+
+# Paid packages — include your API key
+TOPAZ_API_KEY=your_key PORT=3002 npx @topaz/image-upscale --http
+```
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/mcp` | MCP Streamable HTTP messages (JSON-RPC) |
+| `GET` | `/mcp` | SSE stream for server-initiated notifications |
+| `DELETE` | `/mcp` | Close a session |
+| `GET` | `/health` | Health check — returns `200 OK` |
+
+### Session Management
+
+Each client connection gets its own MCP server instance. Sessions are identified by the `mcp-session-id` header, which is returned on initialization and must be included in subsequent requests.
+
+### CORS
+
+All responses include permissive CORS headers (`Access-Control-Allow-Origin: *`) for browser-based MCP clients.
+
+---
+
 ## Development
 
 ```bash
