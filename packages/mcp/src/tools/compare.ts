@@ -79,7 +79,7 @@ export async function handleCompare(
           type: "resource" as const,
           resource: {
             uri: "ui://topaz/viewer",
-            mimeType: "text/html+mcp",
+            mimeType: "text/html;profile=mcp-app",
             text: html,
           },
         },

@@ -47,13 +47,13 @@ export function createServer(): McpServer {
     VIEWER_URI,
     {
       description: "Interactive before/after image comparison viewer",
-      mimeType: "text/html+mcp",
+      mimeType: "text/html;profile=mcp-app",
     },
     async () => ({
       contents: [
         {
           uri: VIEWER_URI,
-          mimeType: "text/html+mcp",
+          mimeType: "text/html;profile=mcp-app",
           text: getViewerHtml(),
         },
       ],
@@ -133,7 +133,7 @@ export function createServer(): McpServer {
           .describe("Label for the after image"),
       },
       _meta: {
-        "ui/resourceUri": VIEWER_URI,
+        ui: { resourceUri: VIEWER_URI },
       },
     },
     async (params) => {
