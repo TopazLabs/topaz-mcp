@@ -27,6 +27,22 @@ Add to your Claude Desktop config:
 
 Get an API key at [topazlabs.com](https://www.topazlabs.com).
 
+## Compatibility
+
+This server uses **stdio transport**, which is supported by all major MCP desktop clients:
+
+| Client | Status |
+|--------|--------|
+| Claude Desktop / Cowork | ✅ |
+| Cursor | ✅ |
+| Windsurf | ✅ |
+| VS Code (Copilot) | ✅ |
+| Cline | ✅ |
+| Claude Code | ✅ |
+| Zed | ✅ |
+
+HTTP streaming transport (for ChatGPT, remote agents, web/mobile clients) is not yet supported but may be added in a future release.
+
 ## Tool
 
 ### `enhance`
