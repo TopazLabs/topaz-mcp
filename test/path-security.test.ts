@@ -23,31 +23,22 @@ describe("path-security", () => {
   });
 
   // -----------------------------------------------------------------------
-  // validateReadPath (permissive: block sensitive dirs only)
+  // validateReadPath
   // -----------------------------------------------------------------------
   describe("validateReadPath", () => {
     it("allows reading files within CWD", () => {
       const filePath = path.join(tmpDir, "test.txt");
       fs.writeFileSync(filePath, "hello");
-      const result = validateReadPath(filePath);
-      expect(result).toBe(filePath);
-    });
-
-    it("allows reading files within temp directory", () => {
-      const filePath = path.join(os.tmpdir(), `topaz-read-test-${Date.now()}.txt`);
-      fs.writeFileSync(filePath, "hello");
-      try {
-        const result = validateReadPath(filePath);
-        expect(result).toBeTruthy();
-      } finally {
-        fs.unlinkSync(filePath);
-      }
+      expect(validateReadPath(filePath)).toBe(filePath);
     });
 
     it("allows reading files anywhere (not sensitive)", () => {
-      const home = os.homedir();
-      const result = validateReadPath(home);
-      expect(result).toBeTruthy();
+      expect(validateReadPath(os.homedir())).toBeTruthy();
+    });
+
+    it("expands tilde to home directory", () => {
+      const result = validateReadPath("~/Desktop");
+      expect(result).toBe(path.join(os.homedir(), "Desktop"));
     });
 
     it("blocks access to /etc", () => {
@@ -55,13 +46,11 @@ describe("path-security", () => {
     });
 
     it("blocks access to ~/.ssh", () => {
-      const sshPath = path.join(os.homedir(), ".ssh", "id_rsa");
-      expect(() => validateReadPath(sshPath)).toThrow(/restricted location/);
+      expect(() => validateReadPath("~/.ssh/id_rsa")).toThrow(/restricted location/);
     });
 
     it("blocks access to ~/.aws", () => {
-      const awsPath = path.join(os.homedir(), ".aws", "credentials");
-      expect(() => validateReadPath(awsPath)).toThrow(/restricted location/);
+      expect(() => validateReadPath("~/.aws/credentials")).toThrow(/restricted location/);
     });
 
     it("blocks path traversal into sensitive dirs", () => {
@@ -72,44 +61,27 @@ describe("path-security", () => {
   });
 
   // -----------------------------------------------------------------------
-  // validateWritePath (strict: CWD + temp + allowed dirs)
+  // validateWritePath
   // -----------------------------------------------------------------------
   describe("validateWritePath", () => {
     it("allows writing files within CWD", () => {
-      const filePath = path.join(tmpDir, "output.txt");
-      const result = validateWritePath(filePath);
-      expect(result).toBe(filePath);
+      expect(validateWritePath(path.join(tmpDir, "output.txt"))).toBe(
+        path.join(tmpDir, "output.txt"),
+      );
     });
 
-    it("allows writing files within temp directory", () => {
-      const filePath = path.join(os.tmpdir(), `topaz-write-test-${Date.now()}.txt`);
-      const result = validateWritePath(filePath);
-      expect(result).toBeTruthy();
+    it("allows writing files anywhere (not sensitive)", () => {
+      const filePath = path.join(os.homedir(), "Desktop", "test-output.txt");
+      expect(validateWritePath(filePath)).toBeTruthy();
     });
 
     it("blocks writing to /etc", () => {
-      expect(() => validateWritePath("/etc/evil.conf")).toThrow(
-        /restricted location|outside allowed/,
-      );
+      expect(() => validateWritePath("/etc/evil.conf")).toThrow(/restricted location/);
     });
 
     it("blocks writing to sensitive home directories", () => {
-      const sshPath = path.join(os.homedir(), ".ssh", "authorized_keys");
-      expect(() => validateWritePath(sshPath)).toThrow(
-        /restricted location|outside allowed/,
-      );
-    });
-
-    it("blocks path traversal for writes", () => {
-      const escapePath = path.join(tmpDir, "..", "..", "tmp", "..", "etc", "shadow");
-      expect(() => validateWritePath(escapePath)).toThrow(
-        /restricted location|outside allowed/,
-      );
-    });
-
-    it("blocks writing outside allowed dirs", () => {
-      expect(() => validateWritePath("/opt/secret/output.txt")).toThrow(
-        /outside allowed/,
+      expect(() => validateWritePath("~/.ssh/authorized_keys")).toThrow(
+        /restricted location/,
       );
     });
   });
@@ -129,42 +101,14 @@ describe("path-security", () => {
       expect(() => validateReadPath(targetFile)).toThrow(/restricted location/);
     });
 
-    it("allows symlinks that stay within allowed dirs", () => {
+    it("allows symlinks to non-sensitive dirs", () => {
       const subDir = path.join(tmpDir, "sub");
       fs.mkdirSync(subDir);
       const linkPath = path.join(tmpDir, "safe-link");
       fs.symlinkSync(subDir, linkPath);
       const filePath = path.join(subDir, "ok.txt");
       fs.writeFileSync(filePath, "fine");
-      const result = validateReadPath(path.join(linkPath, "ok.txt"));
-      expect(result).toBeTruthy();
-    });
-  });
-
-  // -----------------------------------------------------------------------
-  // TOPAZ_ALLOWED_DIRS
-  // -----------------------------------------------------------------------
-  describe("TOPAZ_ALLOWED_DIRS", () => {
-    const originalEnv = process.env.TOPAZ_ALLOWED_DIRS;
-
-    afterEach(() => {
-      if (originalEnv !== undefined) {
-        process.env.TOPAZ_ALLOWED_DIRS = originalEnv;
-      } else {
-        delete process.env.TOPAZ_ALLOWED_DIRS;
-      }
-    });
-
-    it("allows writes to directories specified in TOPAZ_ALLOWED_DIRS", () => {
-      const extraDir = fs.mkdtempSync(path.join(os.tmpdir(), "topaz-extra-"));
-      const filePath = path.join(extraDir, "allowed.txt");
-      process.env.TOPAZ_ALLOWED_DIRS = extraDir;
-      try {
-        const result = validateWritePath(filePath);
-        expect(result).toBeTruthy();
-      } finally {
-        fs.rmSync(extraDir, { recursive: true, force: true });
-      }
+      expect(validateReadPath(path.join(linkPath, "ok.txt"))).toBeTruthy();
     });
   });
 
@@ -191,15 +135,6 @@ describe("path-security", () => {
 
     it("leaves relative paths unchanged", () => {
       expect(translateSandboxPath("photo.jpg")).toBe("photo.jpg");
-    });
-
-    it("works end-to-end with validateReadPath", () => {
-      // Create a file in a temp dir, then verify sandbox-style path gets translated
-      const filePath = path.join(tmpDir, "sandbox-test.txt");
-      fs.writeFileSync(filePath, "hello");
-      // Direct read should work
-      const result = validateReadPath(filePath);
-      expect(result).toBeTruthy();
     });
   });
 });

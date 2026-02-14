@@ -1,10 +1,7 @@
 /**
  * Path security — validates file paths.
  *
- * - Reads: any path except sensitive dirs (local user has full access)
- * - Writes: CWD + temp + TOPAZ_ALLOWED_DIRS
- * - Always blocks sensitive paths (/etc, ~/.ssh, etc.)
- * - Blocks symlinks that escape allowed directories (writes only)
+ * - Blocks sensitive paths (/etc, ~/.ssh, ~/.aws, etc.)
  * - Expands ~ to home directory
  * - Translates Claude Cowork sandbox paths to real macOS paths
  */
@@ -45,14 +42,6 @@ function isSensitivePath(p: string): boolean {
   return false;
 }
 
-function resolveReal(p: string): string {
-  try {
-    return fs.realpathSync(p);
-  } catch {
-    return p;
-  }
-}
-
 /**
  * Resolve a path safely, handling the case where the file doesn't exist yet.
  * For non-existent files, resolves the parent directory (which must exist)
@@ -70,72 +59,6 @@ function resolveRealSafe(p: string): string {
       return p;
     }
   }
-}
-
-/**
- * Walk every component of a path checking for symlinks that escape allowed dirs.
- * Returns true if any symlink component resolves outside allowed directories.
- */
-function hasSymlinkEscape(filePath: string): boolean {
-  const allowed = getWriteAllowedDirs();
-  const parts = filePath.split(path.sep);
-  let current = parts[0] === "" ? path.sep : parts[0];
-
-  for (let i = 1; i < parts.length; i++) {
-    current = path.join(current, parts[i]);
-    try {
-      const stat = fs.lstatSync(current);
-      if (stat.isSymbolicLink()) {
-        const target = fs.realpathSync(current);
-        const isWithinAllowed = allowed.some(
-          (dir) => target === dir || target.startsWith(dir + path.sep),
-        );
-        const isAncestorOfAllowed = allowed.some(
-          (dir) => dir.startsWith(target + path.sep),
-        );
-        if (!isWithinAllowed && !isAncestorOfAllowed) {
-          return true;
-        }
-      }
-    } catch {
-      break;
-    }
-  }
-  return false;
-}
-
-/** Directories where writes are allowed: CWD + temp + TOPAZ_ALLOWED_DIRS */
-function getWriteAllowedDirs(): string[] {
-  const cwd = path.resolve(process.cwd());
-  const cwdReal = resolveReal(cwd);
-  const tmpDir = path.resolve(os.tmpdir());
-  const tmpDirReal = resolveReal(tmpDir);
-
-  const dirs = [cwd, tmpDir];
-  if (cwdReal !== cwd) dirs.push(cwdReal);
-  if (tmpDirReal !== tmpDir) dirs.push(tmpDirReal);
-
-  const envDirs = process.env.TOPAZ_ALLOWED_DIRS;
-  if (envDirs) {
-    for (const d of envDirs.split(",")) {
-      const trimmed = d.trim();
-      if (trimmed) {
-        const resolved = path.resolve(trimmed);
-        dirs.push(resolved);
-        const real = resolveReal(resolved);
-        if (real !== resolved) dirs.push(real);
-      }
-    }
-  }
-
-  return dirs;
-}
-
-function isWithinWriteAllowedDirs(realPath: string): boolean {
-  const allowed = getWriteAllowedDirs();
-  return allowed.some(
-    (dir) => realPath === dir || realPath.startsWith(dir + path.sep),
-  );
 }
 
 /** Expand ~ to the user's home directory */
@@ -164,10 +87,10 @@ function normalizePath(inputPath: string): string {
 }
 
 /**
- * Validate a file path for reading. Returns the resolved absolute path.
+ * Validate a path and return the resolved absolute path.
  * Expands ~, translates sandbox paths, blocks sensitive directories.
  */
-export function validateReadPath(inputPath: string): string {
+function validatePath(inputPath: string): string {
   const normalized = normalizePath(inputPath);
   const resolved = path.resolve(normalized);
   const realPath = resolveRealSafe(resolved);
@@ -179,28 +102,12 @@ export function validateReadPath(inputPath: string): string {
   return resolved;
 }
 
-/**
- * Validate a file path for writing. Returns the resolved absolute path.
- * Expands ~, translates sandbox paths, restricts to CWD + temp + TOPAZ_ALLOWED_DIRS.
- */
+/** Validate a file path for reading. */
+export function validateReadPath(inputPath: string): string {
+  return validatePath(inputPath);
+}
+
+/** Validate a file path for writing. */
 export function validateWritePath(inputPath: string): string {
-  const normalized = normalizePath(inputPath);
-  const resolved = path.resolve(normalized);
-  const realPath = resolveRealSafe(resolved);
-
-  if (isSensitivePath(resolved) || isSensitivePath(realPath)) {
-    throw new Error("Access denied: path is in a restricted location");
-  }
-
-  if (!isWithinWriteAllowedDirs(realPath)) {
-    throw new Error("Access denied: path is outside allowed directories");
-  }
-
-  if (hasSymlinkEscape(resolved)) {
-    throw new Error(
-      "Access denied: path contains a symlink that escapes allowed directories",
-    );
-  }
-
-  return resolved;
+  return validatePath(inputPath);
 }
