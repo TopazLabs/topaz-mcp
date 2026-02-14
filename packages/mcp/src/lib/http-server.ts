@@ -81,16 +81,15 @@ export async function startHttpServer(
 ): Promise<Server> {
   const port = options.port ?? parseInt(process.env.PORT || "3001", 10);
 
-  // Fail secure: require auth token
+  // Auth token — optional for local testing, strongly recommended for production
   const authToken = process.env.MCP_AUTH_TOKEN;
   if (!authToken) {
     console.error(
-      "FATAL: MCP_AUTH_TOKEN environment variable is required for HTTP mode.",
+      "WARNING: MCP_AUTH_TOKEN not set. Running without authentication.",
     );
     console.error(
-      "Set it before starting: MCP_AUTH_TOKEN=<token> PORT=3001 node dist/main.js",
+      "Set MCP_AUTH_TOKEN for production use.",
     );
-    process.exit(1);
   }
 
   const corsOrigin = process.env.MCP_CORS_ORIGIN || "";
@@ -136,6 +135,7 @@ export async function startHttpServer(
   }
 
   function checkAuth(req: IncomingMessage, res: ServerResponse): boolean {
+    if (!authToken) return true; // No token configured — skip auth
     const header = req.headers.authorization;
     if (!header || header !== `Bearer ${authToken}`) {
       res.writeHead(401, { "Content-Type": "application/json" });

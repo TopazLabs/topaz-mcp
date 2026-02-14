@@ -69,25 +69,12 @@ export async function handleEnhance(
 
   const isUrl =
     input.image.startsWith("http://") || input.image.startsWith("https://");
-  const isDataUri = input.image.startsWith("data:");
 
   // Load image data to get dimensions
   let imageBuffer: Buffer;
   let imageFilename: string;
 
-  if (isDataUri) {
-    // Base64 data URI — decode directly (e.g. from Claude image uploads)
-    const match = input.image.match(/^data:image\/(\w+);base64,(.+)$/s);
-    if (!match) {
-      return {
-        content: [{ type: "text", text: "Error: Invalid data URI format. Expected data:image/<type>;base64,<data>" }],
-        isError: true,
-      };
-    }
-    const ext = match[1] === "jpeg" ? "jpg" : match[1];
-    imageBuffer = Buffer.from(match[2], "base64");
-    imageFilename = `image.${ext}`;
-  } else if (isUrl) {
+  if (isUrl) {
     imageBuffer = await loadImage(input.image);
     imageFilename = "image.jpg";
   } else {

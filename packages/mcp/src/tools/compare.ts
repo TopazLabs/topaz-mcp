@@ -76,16 +76,6 @@ async function enforceImageSizeLimit(buf: Buffer): Promise<{ buffer: Buffer; mim
 }
 
 async function resolveImage(input: string): Promise<string> {
-  // Already a data URI — pass through (possibly after size enforcement)
-  if (input.startsWith("data:")) {
-    const match = input.match(/^data:(image\/\w+);base64,(.+)$/s);
-    if (!match) return input;
-    const buf = Buffer.from(match[2], "base64");
-    const { buffer, mime: overrideMime } = await enforceImageSizeLimit(buf);
-    const mime = overrideMime || match[1];
-    return `data:${mime};base64,${buffer.toString("base64")}`;
-  }
-
   let buf: Buffer;
   let ext: string;
 
