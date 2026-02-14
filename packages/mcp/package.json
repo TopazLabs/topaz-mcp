@@ -1,6 +1,6 @@
 {
   "name": "@topazlabs/mcp",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Topaz Labs MCP server — AI image enhancement for LLMs",
   "type": "module",
   "bin": {
