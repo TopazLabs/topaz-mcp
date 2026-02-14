@@ -5,6 +5,8 @@
  * - Writes: CWD + temp + TOPAZ_ALLOWED_DIRS
  * - Always blocks sensitive paths (/etc, ~/.ssh, etc.)
  * - Blocks symlinks that escape allowed directories (writes only)
+ * - Expands ~ to home directory
+ * - Translates Claude Cowork sandbox paths to real macOS paths
  */
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -79,7 +81,7 @@ function hasSymlinkEscape(filePath: string): boolean {
   const parts = filePath.split(path.sep);
   let current = parts[0] === "" ? path.sep : parts[0];
 
-  for (let i = parts[0] === "" ? 1 : 1; i < parts.length; i++) {
+  for (let i = 1; i < parts.length; i++) {
     current = path.join(current, parts[i]);
     try {
       const stat = fs.lstatSync(current);
@@ -136,29 +138,38 @@ function isWithinWriteAllowedDirs(realPath: string): boolean {
   );
 }
 
+/** Expand ~ to the user's home directory */
+function expandTilde(p: string): string {
+  if (p === "~") return os.homedir();
+  if (p.startsWith("~/")) return path.join(os.homedir(), p.slice(2));
+  return p;
+}
+
 /**
  * Translate sandbox paths from Claude Cowork's Linux VM to the real
  * macOS filesystem. Cowork mounts the user's folder at
  * /sessions/<id>/mnt/<folder>/ which maps to ~/<folder>/ on the host.
  */
 export function translateSandboxPath(inputPath: string): string {
-  // Match /sessions/<anything>/mnt/<rest>
   const match = inputPath.match(/^\/sessions\/[^/]+\/mnt\/(.+)$/);
   if (match) {
-    const home = os.homedir();
-    return path.join(home, match[1]);
+    return path.join(os.homedir(), match[1]);
   }
   return inputPath;
 }
 
+/** Normalize a user-provided path: expand ~, translate sandbox paths */
+function normalizePath(inputPath: string): string {
+  return translateSandboxPath(expandTilde(inputPath));
+}
+
 /**
  * Validate a file path for reading. Returns the resolved absolute path.
- * Translates sandbox paths from Claude Cowork and allows reading from
- * anywhere except sensitive directories.
+ * Expands ~, translates sandbox paths, blocks sensitive directories.
  */
 export function validateReadPath(inputPath: string): string {
-  const translated = translateSandboxPath(inputPath);
-  const resolved = path.resolve(translated);
+  const normalized = normalizePath(inputPath);
+  const resolved = path.resolve(normalized);
   const realPath = resolveRealSafe(resolved);
 
   if (isSensitivePath(resolved) || isSensitivePath(realPath)) {
@@ -170,11 +181,11 @@ export function validateReadPath(inputPath: string): string {
 
 /**
  * Validate a file path for writing. Returns the resolved absolute path.
- * Translates sandbox paths and restricts writes to CWD + temp + TOPAZ_ALLOWED_DIRS.
+ * Expands ~, translates sandbox paths, restricts to CWD + temp + TOPAZ_ALLOWED_DIRS.
  */
 export function validateWritePath(inputPath: string): string {
-  const translated = translateSandboxPath(inputPath);
-  const resolved = path.resolve(translated);
+  const normalized = normalizePath(inputPath);
+  const resolved = path.resolve(normalized);
   const realPath = resolveRealSafe(resolved);
 
   if (isSensitivePath(resolved) || isSensitivePath(realPath)) {

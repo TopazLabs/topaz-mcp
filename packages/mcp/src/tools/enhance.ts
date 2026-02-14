@@ -121,7 +121,7 @@ export async function handleEnhance(
     }
     selectedModel = input.model as EnhanceModel;
   } else {
-    const auto = autoSelectModel(origWidth);
+    const auto = autoSelectModel();
     selectedModel = auto.model;
     faceEnhancement = auto.faceEnhancement;
   }
@@ -132,7 +132,7 @@ export async function handleEnhance(
     output_width: targetSize.width,
     output_height: targetSize.height,
     output_format: "jpeg",
-    face_enhancement: faceEnhancement || undefined,
+    face_enhancement: faceEnhancement ? true : undefined,
     image: imageBuffer,
     image_filename: imageFilename,
   };
@@ -186,20 +186,6 @@ export async function handleEnhance(
       // Image too large or read failed — skip inline
     }
 
-    // Include viewer resource reference
-    const downloadInfo = await client.getDownloadUrl(process_id);
-    content.push({
-      type: "resource" as const,
-      resource: {
-        uri: "ui://topaz/viewer",
-        mimeType: "text/html",
-        text: buildViewerHtml(
-          downloadInfo.input_download_url ?? "",
-          downloadInfo.download_url,
-        ),
-      },
-    });
-
     return { content };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -208,19 +194,4 @@ export async function handleEnhance(
       isError: true,
     };
   }
-}
-
-/**
- * Build a minimal viewer HTML that loads the before/after images from URLs.
- * For the full viewer resource, the compare tool is more appropriate.
- */
-function buildViewerHtml(beforeUrl: string, afterUrl: string): string {
-  const data = JSON.stringify({
-    before: beforeUrl,
-    after: afterUrl,
-    labelBefore: "Original",
-    labelAfter: "Enhanced",
-  }).replace(/</g, "\\u003c");
-
-  return `<!DOCTYPE html><html><head><script>window.__COMPARE_DATA__=${data};</script></head><body><p>Before/after viewer — use the compare tool for the full interactive experience.</p></body></html>`;
 }

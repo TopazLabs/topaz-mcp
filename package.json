@@ -2,7 +2,7 @@
   "name": "topaz-mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "Topaz Labs MCP server — AI image enhancement and comparison for LLMs",
+  "description": "Topaz Labs MCP server — AI image enhancement for LLMs",
   "license": "MIT",
   "author": "Topaz Labs <hello@topazlabs.com>",
   "repository": {

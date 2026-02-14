@@ -21,7 +21,7 @@ export function createServer(): McpServer {
   }
 
   const server = new McpServer(
-    { name: "Topaz Labs", version: "0.1.0" },
+    { name: "Topaz Labs", version: "0.1.7" },
     { capabilities: { tools: {} } },
   );
 

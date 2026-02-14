@@ -1,7 +1,7 @@
 {
   "name": "@topazlabs/mcp",
   "version": "0.1.7",
-  "description": "Topaz Labs MCP server — AI image enhancement and comparison for LLMs",
+  "description": "Topaz Labs MCP server — AI image enhancement for LLMs",
   "type": "module",
   "bin": {
     "topaz-mcp": "./dist/main.js"
@@ -11,9 +11,7 @@
     "dist"
   ],
   "scripts": {
-    "build:app": "npx --no-install vite build",
-    "build:server": "tsc -p tsconfig.server.json",
-    "build": "npm run build:app && npm run build:server",
+    "build": "tsc -p tsconfig.server.json",
     "dev": "tsc -p tsconfig.server.json --watch",
     "start": "node dist/main.js"
   },
@@ -22,7 +20,6 @@
     "image",
     "enhance",
     "upscale",
-    "compare",
     "topaz",
     "ai",
     "mcp-server"
@@ -36,9 +33,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.19.11",
-    "typescript": "5.7",
-    "vite": "^6.1.0",
-    "vite-plugin-singlefile": "^2.0.3"
+    "typescript": "5.7"
   },
   "engines": {
     "node": ">=20"

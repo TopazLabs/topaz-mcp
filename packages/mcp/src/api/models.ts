@@ -83,9 +83,9 @@ export function isGenerativeEnhanceModel(
 export const DEFAULT_TARGET_WIDTH = 2048;
 
 /**
- * Auto-select model. Defaults to Standard V2 for all images.
+ * Auto-select model. Defaults to Standard V2 with face enhancement.
  */
-export function autoSelectModel(_imageWidth: number): {
+export function autoSelectModel(): {
   model: EnhanceModel;
   faceEnhancement: boolean;
 } {

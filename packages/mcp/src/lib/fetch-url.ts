@@ -122,7 +122,7 @@ export async function validateUrl(url: string): Promise<void> {
 export interface FetchUrlOptions {
   /** Max response size in bytes (default: 100 MB) */
   maxBytes?: number;
-  /** Request timeout in ms (default: 30 000) */
+  /** Request timeout in ms (default: 120 000) */
   timeoutMs?: number;
 }
 
@@ -271,18 +271,12 @@ export async function fetchUrl(
 }
 
 /**
- * Load an image from a URL or local path.
- * URLs go through SSRF-safe fetchUrl; paths are validated by the caller.
+ * Load an image from a URL. Goes through SSRF-safe fetchUrl.
+ * For local files, use readImageFile from api/client.ts instead.
  */
 export async function loadImage(
-  source: string,
+  url: string,
   options?: FetchUrlOptions,
 ): Promise<Buffer> {
-  if (source.startsWith("http://") || source.startsWith("https://")) {
-    return fetchUrl(source, options);
-  }
-  // For local paths, the caller must validate with validateReadPath first
-  const fs = await import("node:fs");
-  const pathMod = await import("node:path");
-  return fs.promises.readFile(pathMod.resolve(source));
+  return fetchUrl(url, options);
 }

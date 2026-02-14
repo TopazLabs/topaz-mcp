@@ -21,7 +21,6 @@ export type EnhanceModel = EnhanceStandardModel | EnhanceGenerativeModel;
 export interface EnhanceRequest {
   image?: Buffer;
   image_filename?: string;
-  source_url?: string;
   model?: EnhanceModel;
   output_width?: number;
   output_height?: number;

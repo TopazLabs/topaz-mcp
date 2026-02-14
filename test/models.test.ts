@@ -48,14 +48,11 @@ describe("DEFAULT_TARGET_WIDTH", () => {
 });
 
 describe("autoSelectModel", () => {
-  it("always selects Standard V2", () => {
-    expect(autoSelectModel(320).model).toBe("Standard V2");
-    expect(autoSelectModel(1920).model).toBe("Standard V2");
-    expect(autoSelectModel(4000).model).toBe("Standard V2");
+  it("selects Standard V2", () => {
+    expect(autoSelectModel().model).toBe("Standard V2");
   });
 
-  it("always enables face enhancement", () => {
-    expect(autoSelectModel(320).faceEnhancement).toBe(true);
-    expect(autoSelectModel(1920).faceEnhancement).toBe(true);
+  it("enables face enhancement", () => {
+    expect(autoSelectModel().faceEnhancement).toBe(true);
   });
 });

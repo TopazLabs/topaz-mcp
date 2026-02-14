@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { validateReadPath } from "../lib/path-security.js";
+import { validateReadPath, validateWritePath } from "../lib/path-security.js";
 import type {
   EnhanceRequest,
   SubmitResponse,
@@ -157,8 +157,8 @@ export class TopazClient {
     const filename = outputFilename
       ? `${outputFilename}${ext}`
       : `topaz-${processId}${ext}`;
-    const filepath = path.join(outputDir, filename);
-    fs.mkdirSync(outputDir, { recursive: true });
+    const filepath = validateWritePath(path.join(outputDir, filename));
+    fs.mkdirSync(path.dirname(filepath), { recursive: true });
     const buffer = Buffer.from(await resp.arrayBuffer());
     fs.writeFileSync(filepath, buffer);
     return filepath;

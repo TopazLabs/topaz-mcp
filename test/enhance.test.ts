@@ -66,14 +66,9 @@ describe("resolveSize", () => {
 // ---------------------------------------------------------------------------
 
 describe("autoSelectModel", () => {
-  it("always selects Standard V2", () => {
-    expect(autoSelectModel(320).model).toBe("Standard V2");
-    expect(autoSelectModel(1920).model).toBe("Standard V2");
-    expect(autoSelectModel(7680).model).toBe("Standard V2");
-  });
-
-  it("always enables face enhancement", () => {
-    expect(autoSelectModel(320).faceEnhancement).toBe(true);
-    expect(autoSelectModel(7680).faceEnhancement).toBe(true);
+  it("selects Standard V2 with face enhancement", () => {
+    const result = autoSelectModel();
+    expect(result.model).toBe("Standard V2");
+    expect(result.faceEnhancement).toBe(true);
   });
 });
