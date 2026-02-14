@@ -12,6 +12,6 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": ["src"],
+  "include": ["packages/*/src"],
   "exclude": ["node_modules", "dist"]
 }

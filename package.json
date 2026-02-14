@@ -1,8 +1,8 @@
 {
-  "name": "@topazlabs/mcp",
+  "name": "topaz-mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "Topaz Labs MCP server ecosystem — AI-powered image and video tools for LLMs",
+  "description": "Topaz Labs MCP server — AI image enhancement and comparison for LLMs",
   "license": "MIT",
   "author": "Topaz Labs <hello@topazlabs.com>",
   "repository": {
@@ -13,17 +13,12 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w packages/shared && npm --workspaces run build",
+    "build": "npm run build -w packages/shared && npm run build -w packages/mcp",
     "lint": "npm --workspaces run lint --if-present",
     "test": "vitest run"
   },
   "engines": {
     "node": ">=20"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/ext-apps": "^1.0.0",
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

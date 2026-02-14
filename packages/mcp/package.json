@@ -1,0 +1,53 @@
+{
+  "name": "@topazlabs/mcp",
+  "version": "0.1.0",
+  "description": "Topaz Labs MCP server — AI image enhancement and comparison for LLMs",
+  "type": "module",
+  "bin": {
+    "topaz-mcp": "./dist/main.js"
+  },
+  "main": "./dist/main.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build:app": "npx --no-install vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build": "npm run build:app && npm run build:server",
+    "dev": "tsc -p tsconfig.server.json --watch",
+    "start": "node dist/main.js"
+  },
+  "keywords": [
+    "mcp",
+    "image",
+    "enhance",
+    "upscale",
+    "compare",
+    "topaz",
+    "ai",
+    "mcp-server"
+  ],
+  "author": "Topaz Labs <hello@topazlabs.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@topazlabs/shared": "*",
+    "sharp": "^0.33.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.11",
+    "typescript": "5.7",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EricYangTL/topaz-mcp.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/EricYangTL/topaz-mcp#readme"
+}
