@@ -1,6 +1,6 @@
 # @topazlabs/mcp
 
-**AI image enhancement for LLMs.** An [MCP server](https://modelcontextprotocol.io) that lets Claude and other MCP-compatible AI assistants enhance and compare images using [Topaz Labs](https://www.topazlabs.com) AI.
+**AI image enhancement for LLMs.** An [MCP server](https://modelcontextprotocol.io) that lets Claude and other MCP-compatible AI assistants enhance images using [Topaz Labs](https://www.topazlabs.com) AI.
 
 ## Quick Start
 
@@ -24,21 +24,16 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 Get an API key at [topazlabs.com](https://www.topazlabs.com).
 
-## Tools
-
-| Tool | Description |
-|------|-------------|
-| `enhance` | Enhance an image using Topaz Labs AI — upscale, sharpen, denoise |
-| `compare` | Compare two images with an interactive before/after slider viewer |
+## Tool
 
 ### `enhance`
 
-Send an image, get back an enhanced version. Auto-selects the best model and target resolution.
+Send an image, get back an enhanced version. Defaults to Standard V2 and auto-upscales to 2K.
 
 ```
 image: "~/Photos/photo.jpg"     # Local path or URL (required)
 size: { scale: 2 }              # Optional: exact dims, single dim, or scale factor
-model: "Wonder"                 # Optional: auto-selects if omitted
+model: "Standard V2"            # Optional: defaults to Standard V2
 ```
 
 **Size options:** `{ width, height }` for exact, `{ width }` or `{ height }` for proportional, `{ scale }` for a multiplier. If omitted, images under 2K are auto-upscaled to 2K width.
@@ -59,17 +54,6 @@ model: "Wonder"                 # Optional: auto-selects if omitted
 | Wonder 2 | generative | Nature photography, portraits, fine detail |
 | Bloom | generative | Stylistic/artistic enhancement |
 
-### `compare`
-
-Side-by-side comparison with draggable slider, zoom to 400%, and keyboard shortcuts.
-
-```
-before: "original.jpg"          # Required
-after: "enhanced.jpg"           # Required
-label_before: "Original"        # Optional
-label_after: "Enhanced"         # Optional
-```
-
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -82,9 +66,8 @@ label_after: "Enhanced"         # Optional
 packages/mcp/
   src/
     api/        — Topaz API client, types, model definitions
-    apps/       — Viewer HTML (built with Vite)
     lib/        — Path security, URL fetching utilities
-    tools/      — enhance and compare tool handlers
+    tools/      — enhance tool handler
     server.ts   — MCP server setup and tool registration
     main.ts     — Entry point (stdio transport)
 test/           — Vitest test suite

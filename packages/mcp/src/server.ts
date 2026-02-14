@@ -1,24 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { toolError } from "./lib/errors.js";
 import { TopazClient } from "./api/client.js";
 import { handleEnhance } from "./tools/enhance.js";
-import { handleCompare } from "./tools/compare.js";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-function getViewerHtml(): string {
-  const appPath = join(__dirname, "apps", "viewer.html");
-  if (!existsSync(appPath)) {
-    return "<html><body>Viewer not built. Run npm run build:app</body></html>";
-  }
-  return readFileSync(appPath, "utf-8");
-}
-
-const VIEWER_URI = "ui://topaz/viewer";
 
 export function createServer(): McpServer {
   let client: TopazClient | undefined;
@@ -38,26 +22,7 @@ export function createServer(): McpServer {
 
   const server = new McpServer(
     { name: "Topaz Labs", version: "0.1.0" },
-    { capabilities: { tools: {}, resources: {} } },
-  );
-
-  // --- Resource: Before/After Viewer (MCP App) ---
-  server.resource(
-    "viewer",
-    VIEWER_URI,
-    {
-      description: "Interactive before/after image comparison viewer",
-      mimeType: "text/html;profile=mcp-app",
-    },
-    async () => ({
-      contents: [
-        {
-          uri: VIEWER_URI,
-          mimeType: "text/html;profile=mcp-app",
-          text: getViewerHtml(),
-        },
-      ],
-    }),
+    { capabilities: { tools: {} } },
   );
 
   // --- Tool: enhance ---
@@ -99,51 +64,6 @@ export function createServer(): McpServer {
           },
           getClient(),
         );
-      } catch (err) {
-        return toolError(
-          err instanceof Error ? err.message : String(err),
-        );
-      }
-    },
-  );
-
-  // --- Tool: compare (MCP App) ---
-  server.registerTool(
-    "compare",
-    {
-      title: "Compare Images",
-      description:
-        "Compare two images side-by-side with an interactive before/after slider viewer. Supports zoom, pan, and toggle views.",
-      inputSchema: {
-        before: z
-          .string()
-          .describe('File path or URL to the "before" image'),
-        after: z
-          .string()
-          .describe('File path or URL to the "after" image'),
-        label_before: z
-          .string()
-          .optional()
-          .default("Before")
-          .describe("Label for the before image"),
-        label_after: z
-          .string()
-          .optional()
-          .default("After")
-          .describe("Label for the after image"),
-      },
-      _meta: {
-        ui: { resourceUri: VIEWER_URI },
-      },
-    },
-    async (params) => {
-      try {
-        return await handleCompare({
-          before: params.before,
-          after: params.after,
-          label_before: params.label_before,
-          label_after: params.label_after,
-        });
       } catch (err) {
         return toolError(
           err instanceof Error ? err.message : String(err),
