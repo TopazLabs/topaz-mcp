@@ -45,7 +45,7 @@ HTTP streaming transport (for ChatGPT, remote agents, web/mobile clients) is not
 
 ## Tool
 
-### `enhance`
+### `image-enhance`
 
 Send an image, get back an enhanced version. Defaults to Standard V2 and auto-upscales to 2K.
 

@@ -27,7 +27,7 @@ export function createServer(): McpServer {
 
   // --- Tool: enhance ---
   server.registerTool(
-    "enhance",
+    "image-enhance",
     {
       title: "Enhance Image",
       description:
