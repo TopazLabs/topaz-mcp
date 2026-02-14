@@ -153,7 +153,7 @@ export class TopazClient {
       "image/png": ".png",
       "image/tiff": ".tiff",
     };
-    const ext = extMap[ct] ?? ".png";
+    const ext = extMap[ct] ?? ".jpg";
     const filename = outputFilename
       ? `${outputFilename}${ext}`
       : `topaz-${processId}${ext}`;

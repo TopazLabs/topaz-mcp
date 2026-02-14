@@ -131,7 +131,7 @@ export async function handleEnhance(
     model: selectedModel,
     output_width: targetSize.width,
     output_height: targetSize.height,
-    output_format: "png",
+    output_format: "jpeg",
     face_enhancement: faceEnhancement || undefined,
     image: imageBuffer,
     image_filename: imageFilename,
@@ -179,7 +179,7 @@ export async function handleEnhance(
         content.push({
           type: "image",
           data: outputBuffer.toString("base64"),
-          mimeType: "image/png",
+          mimeType: "image/jpeg",
         });
       }
     } catch {
