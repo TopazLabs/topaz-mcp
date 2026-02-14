@@ -1,27 +1,20 @@
 # @topazlabs/mcp
 
-AI image enhancement and comparison for LLMs via the [Model Context Protocol](https://modelcontextprotocol.io).
-
-Built by [Topaz Labs](https://www.topazlabs.com) — the company behind industry-leading AI upscaling and enhancement tools.
+**AI image enhancement for LLMs.** An [MCP server](https://modelcontextprotocol.io) that lets Claude and other MCP-compatible AI assistants enhance images using [Topaz Labs](https://www.topazlabs.com) AI.
 
 ## Quick Start
 
-```bash
-npx @topazlabs/mcp
-```
-
-No install required. The server starts on stdio and connects to any MCP client.
-
-## Configuration
-
 ### Claude Desktop
 
-Add to your `claude_desktop_config.json`:
+Add to your Claude Desktop config:
+
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 
 ```json
 {
   "mcpServers": {
-    "topaz": {
+    "Topaz Labs": {
       "command": "npx",
       "args": ["-y", "@topazlabs/mcp"],
       "env": {
@@ -32,65 +25,98 @@ Add to your `claude_desktop_config.json`:
 }
 ```
 
-### HTTP Mode (hosted)
+Get an API key at [topazlabs.com](https://www.topazlabs.com).
+
+## Compatibility
+
+This server uses **stdio transport**, which is supported by all major MCP desktop clients:
+
+| Client | Status |
+|--------|--------|
+| Claude Desktop / Cowork | ✅ |
+| Cursor | ✅ |
+| Windsurf | ✅ |
+| VS Code (Copilot) | ✅ |
+| Cline | ✅ |
+| Claude Code | ✅ |
+| Zed | ✅ |
+
+HTTP streaming transport (for ChatGPT, remote agents, web/mobile clients) is not yet supported but may be added in a future release.
+
+## Tool
+
+### `image-enhance`
+
+Send an image, get back an enhanced version. Defaults to Standard V2 and auto-upscales to 2K.
+
+```
+image: "~/Photos/photo.jpg"     # Local path or URL (required)
+size: { scale: 2 }              # Optional: exact dims, single dim, or scale factor
+model: "Standard V2"            # Optional: defaults to Standard V2
+```
+
+**Size options:** `{ width, height }` for exact, `{ width }` or `{ height }` for proportional, `{ scale }` for a multiplier. If omitted, images under 2K are auto-upscaled to 2K width.
+
+**Models:**
+
+| Model | Type | Best for |
+|-------|------|----------|
+| Standard V2 | standard | General photos (default) |
+| Low Resolution V2 | standard | Tiny images, thumbnails |
+| CGI | standard | Digital art, renders, illustrations |
+| High Fidelity V2 | standard | High-quality sources needing upscale |
+| Redefine | generative | Creative reinterpretation |
+| Recover 3 | generative | Low-res images, old photos |
+| Standard MAX | generative | Maximum quality, slower |
+| Wonder 2 | generative | Nature photography, portraits, fine detail |
+
+## Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `TOPAZ_API_KEY` | Yes | Topaz Labs API key |
+
+## Architecture
+
+```
+packages/mcp/
+  src/
+    api/        — Topaz API client, types, model definitions
+    lib/        — Path security, URL fetching utilities
+    tools/      — enhance tool handler
+    server.ts   — MCP server setup and tool registration
+    main.ts     — Entry point (stdio transport)
+test/           — Vitest test suite
+```
+
+## Development
 
 ```bash
-TOPAZ_API_KEY=<key> MCP_AUTH_TOKEN=<token> PORT=3001 npx @topazlabs/mcp --http
+npm install
+npm run build
+npm test
 ```
 
-## Tools
+Use `npm run dev -w packages/mcp` to watch for changes during development.
 
-### `enhance`
+## Publishing to npm
 
-Enhance an image using Topaz Labs AI. Upscales, sharpens, and improves quality.
+```bash
+# 1. Build and test
+npm run build && npm test
 
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `image` | string | ✅ | Local file path or URL |
-| `size` | object | | Output size spec (see below) |
-| `model` | string | | Model name (auto-selects if omitted) |
-
-**Size options:**
-
-```json
-{ "width": 1920, "height": 1080 }  // Exact dimensions
-{ "width": 1920 }                   // Scale proportionally
-{ "height": 1080 }                  // Scale proportionally
-{ "scale": 2.5 }                    // Multiply original dimensions
+# 2. Publish
+npm publish -w packages/mcp
 ```
 
-Blank defaults to auto-upscale: images under 4K get upscaled to 4K width; images already 4K+ stay at 1x.
+To bump the version before publishing:
 
-**Auto model selection:**
+```bash
+npm version patch -w packages/mcp
+```
 
-| Image Size | Default Model |
-|-----------|--------------|
-| Under 4K | Wonder |
-| 4K+ | Standard V2 (with face enhancement) |
-
-**Available models:** Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Bloom
-
-### `compare`
-
-Compare two images side-by-side with an interactive before/after slider viewer.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `before` | string | ✅ | Path or URL to the "before" image |
-| `after` | string | ✅ | Path or URL to the "after" image |
-| `label_before` | string | | Label for before image (default: "Before") |
-| `label_after` | string | | Label for after image (default: "After") |
-
-**Viewer features:** Draggable slider, zoom (100%/200%/400%), pan, keyboard shortcuts (1/2/3 for before/split/after).
-
-## API Key
-
-Get your API key at [topazlabs.com](https://www.topazlabs.com). Set it as the `TOPAZ_API_KEY` environment variable.
+> **Note:** `"access": "public"` is configured in `.npmrc` (required for scoped packages). Make sure you're logged in to an npm account that has access to the `@topazlabs` scope: `npm login`.
 
 ## License
 
-MIT
+MIT — [Topaz Labs](https://www.topazlabs.com)
