@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topaz Before/After Viewer</title>
+  <link rel="stylesheet" href="./viewer.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="metadata">
+      <div class="meta-left">
+        <span id="meta-model" class="meta-tag"></span>
+        <span id="meta-dims" class="meta-tag"></span>
+        <span id="meta-time" class="meta-tag"></span>
+      </div>
+      <div class="meta-right">
+        <button id="btn-toggle" class="btn" title="Toggle full before / full after">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          Toggle
+        </button>
+        <button id="btn-download" class="btn btn-primary" title="Download enhanced image">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+      </div>
+    </header>
+
+    <div id="viewer">
+      <div id="loading">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring delay"></div>
+        <svg class="topaz-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+        <p>Waiting for enhancement result…</p>
+      </div>
+
+      <div id="comparison" style="display:none">
+        <canvas id="canvas-before" class="img-canvas"></canvas>
+        <div id="clip-after">
+          <canvas id="canvas-after" class="img-canvas"></canvas>
+        </div>
+        <div id="slider">
+          <div id="slider-line"></div>
+          <div id="slider-handle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M9 5l-5 7 5 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 5l5 7-5 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div id="label-before" class="label">ORIGINAL</div>
+        <div id="label-after" class="label">ENHANCED</div>
+        <div id="toggle-label" class="toggle-label"></div>
+      </div>
+    </div>
+
+    <footer id="zoom-bar">
+      <div class="zoom-group">
+        <button class="btn zoom-btn active" data-zoom="fit">Fit</button>
+        <button class="btn zoom-btn" data-zoom="1">100%</button>
+        <button class="btn zoom-btn" data-zoom="2">200%</button>
+        <button class="btn zoom-btn" data-zoom="4">400%</button>
+      </div>
+      <span id="zoom-hint" class="zoom-hint">Scroll or double-click to zoom</span>
+    </footer>
+  </div>
+  <script type="module" src="./viewer.ts"></script>
+</body>
+</html>
