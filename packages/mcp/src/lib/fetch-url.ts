@@ -13,7 +13,7 @@ import * as net from "node:net";
 import { lookup } from "node:dns/promises";
 
 const DEFAULT_MAX_BYTES = 100 * 1024 * 1024; // 100 MB
-const DEFAULT_TIMEOUT_MS = 30_000; // 30 seconds
+const DEFAULT_TIMEOUT_MS = 120_000; // 2 minutes
 const MAX_REDIRECTS = 5;
 
 // ---------------------------------------------------------------------------

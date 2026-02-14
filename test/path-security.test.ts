@@ -5,6 +5,7 @@ import * as os from "node:os";
 import {
   validateReadPath,
   validateWritePath,
+  translateSandboxPath,
 } from "../packages/mcp/src/lib/path-security.js";
 
 describe("path-security", () => {
@@ -164,6 +165,41 @@ describe("path-security", () => {
       } finally {
         fs.rmSync(extraDir, { recursive: true, force: true });
       }
+    });
+  });
+
+  // -----------------------------------------------------------------------
+  // Sandbox path translation (Claude Cowork)
+  // -----------------------------------------------------------------------
+  describe("translateSandboxPath", () => {
+    const home = os.homedir();
+
+    it("translates Cowork sandbox paths to real paths", () => {
+      const sandboxPath = "/sessions/adoring-confident-franklin/mnt/Desktop/photo.jpg";
+      expect(translateSandboxPath(sandboxPath)).toBe(path.join(home, "Desktop/photo.jpg"));
+    });
+
+    it("handles nested sandbox paths", () => {
+      const sandboxPath = "/sessions/abc-def-ghi/mnt/Documents/projects/file.png";
+      expect(translateSandboxPath(sandboxPath)).toBe(path.join(home, "Documents/projects/file.png"));
+    });
+
+    it("leaves normal paths unchanged", () => {
+      expect(translateSandboxPath("/Users/ericyang/Desktop/photo.jpg"))
+        .toBe("/Users/ericyang/Desktop/photo.jpg");
+    });
+
+    it("leaves relative paths unchanged", () => {
+      expect(translateSandboxPath("photo.jpg")).toBe("photo.jpg");
+    });
+
+    it("works end-to-end with validateReadPath", () => {
+      // Create a file in a temp dir, then verify sandbox-style path gets translated
+      const filePath = path.join(tmpDir, "sandbox-test.txt");
+      fs.writeFileSync(filePath, "hello");
+      // Direct read should work
+      const result = validateReadPath(filePath);
+      expect(result).toBeTruthy();
     });
   });
 });

@@ -11,7 +11,7 @@ import { isGenerativeEnhanceModel } from "./models.js";
 
 const BASE_URL = "https://api.topazlabs.com/image/v1";
 const DEFAULT_POLL_INTERVAL_MS = 2000;
-const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
+const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 
 export interface TopazClientOptions {
   apiKey: string;
