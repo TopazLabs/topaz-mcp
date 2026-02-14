@@ -48,19 +48,14 @@ describe("DEFAULT_TARGET_WIDTH", () => {
 });
 
 describe("autoSelectModel", () => {
-  it("picks Wonder for small images (640px)", () => {
-    expect(autoSelectModel(640).model).toBe("Wonder");
+  it("always selects Standard V2", () => {
+    expect(autoSelectModel(320).model).toBe("Standard V2");
+    expect(autoSelectModel(1920).model).toBe("Standard V2");
+    expect(autoSelectModel(4000).model).toBe("Standard V2");
   });
 
-  it("picks Standard V2 at exactly 2048px", () => {
-    expect(autoSelectModel(2048).model).toBe("Standard V2");
-  });
-
-  it("enables face enhancement for 2K+", () => {
-    expect(autoSelectModel(2048).faceEnhancement).toBe(true);
-  });
-
-  it("disables face enhancement for sub-2K", () => {
-    expect(autoSelectModel(1920).faceEnhancement).toBe(false);
+  it("always enables face enhancement", () => {
+    expect(autoSelectModel(320).faceEnhancement).toBe(true);
+    expect(autoSelectModel(1920).faceEnhancement).toBe(true);
   });
 });

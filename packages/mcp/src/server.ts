@@ -83,7 +83,7 @@ export function createServer(): McpServer {
         .string()
         .optional()
         .describe(
-          "Model name. Auto-selects if omitted (Wonder for small, Standard V2 for large). Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Bloom",
+          "Model name. Defaults to Standard V2 if omitted. Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Bloom",
         ),
     },
     async (params) => {

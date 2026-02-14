@@ -66,26 +66,14 @@ describe("resolveSize", () => {
 // ---------------------------------------------------------------------------
 
 describe("autoSelectModel", () => {
-  it("selects Wonder for images under 2K", () => {
-    const result = autoSelectModel(1920);
-    expect(result.model).toBe("Wonder");
-    expect(result.faceEnhancement).toBe(false);
+  it("always selects Standard V2", () => {
+    expect(autoSelectModel(320).model).toBe("Standard V2");
+    expect(autoSelectModel(1920).model).toBe("Standard V2");
+    expect(autoSelectModel(7680).model).toBe("Standard V2");
   });
 
-  it("selects Standard V2 with face enhancement for 2K+ images", () => {
-    const result = autoSelectModel(2048);
-    expect(result.model).toBe("Standard V2");
-    expect(result.faceEnhancement).toBe(true);
-  });
-
-  it("selects Standard V2 for large images", () => {
-    const result = autoSelectModel(7680);
-    expect(result.model).toBe("Standard V2");
-    expect(result.faceEnhancement).toBe(true);
-  });
-
-  it("selects Wonder for very small images", () => {
-    const result = autoSelectModel(320);
-    expect(result.model).toBe("Wonder");
+  it("always enables face enhancement", () => {
+    expect(autoSelectModel(320).faceEnhancement).toBe(true);
+    expect(autoSelectModel(7680).faceEnhancement).toBe(true);
   });
 });

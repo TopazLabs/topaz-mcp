@@ -77,15 +77,11 @@ export function isGenerativeEnhanceModel(
 export const DEFAULT_TARGET_WIDTH = 2048;
 
 /**
- * Auto-select model based on image dimensions.
- * Under 2K → Wonder (best for low-res), 2K+ → Standard V2.
+ * Auto-select model. Defaults to Standard V2 for all images.
  */
-export function autoSelectModel(imageWidth: number): {
+export function autoSelectModel(_imageWidth: number): {
   model: EnhanceModel;
   faceEnhancement: boolean;
 } {
-  if (imageWidth < DEFAULT_TARGET_WIDTH) {
-    return { model: "Wonder", faceEnhancement: false };
-  }
   return { model: "Standard V2", faceEnhancement: true };
 }

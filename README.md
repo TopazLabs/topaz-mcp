@@ -47,7 +47,7 @@ model: "Wonder"                 # Optional: auto-selects if omitted
 
 | Model | Type | Best for |
 |-------|------|----------|
-| Standard V2 | standard | General photos (default for ≥4K) |
+| Standard V2 | standard | General photos (default) |
 | Low Resolution V2 | standard | Tiny images, thumbnails |
 | CGI | standard | Digital art, renders, illustrations |
 | High Fidelity V2 | standard | High-quality sources needing upscale |
@@ -55,7 +55,7 @@ model: "Wonder"                 # Optional: auto-selects if omitted
 | Redefine | generative | Creative reinterpretation |
 | Recovery V2 | generative | Old or damaged photos |
 | Standard MAX | generative | Maximum quality, slower |
-| Wonder | generative | Low-res images, text, logos (default for <4K) |
+| Wonder | generative | Low-res images, text, logos |
 | Bloom | generative | Stylistic/artistic enhancement |
 
 ### `compare`
