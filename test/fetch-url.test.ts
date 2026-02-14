@@ -140,11 +140,11 @@ describe('fetchUrl', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Source verification: fetchUrl pattern is consistent across packages
+// Source verification: packages use shared fetchUrl / loadImage from @topaz/shared
 // ---------------------------------------------------------------------------
 
-describe('fetchUrl source pattern consistency', () => {
-  const packagesWithFetchUrl = [
+describe('packages use @topaz/shared for URL fetching', () => {
+  const packagesUsingFetch = [
     'image-diff',
     'image-convert',
     'image-info',
@@ -152,20 +152,20 @@ describe('fetchUrl source pattern consistency', () => {
     'color-palette',
   ];
 
-  for (const pkg of packagesWithFetchUrl) {
+  for (const pkg of packagesUsingFetch) {
     describe(pkg, () => {
       const source = fs.readFileSync(
         path.join(__dirname, '..', 'packages', pkg, 'src', 'server.ts'),
         'utf-8',
       );
 
-      it('has fetchUrl with redirect limit of 5', () => {
-        expect(source).toContain('fetchUrl');
-        expect(source).toMatch(/redirectCount\s*>=\s*5/);
+      it('imports fetchUrl or loadImage from @topaz/shared', () => {
+        expect(source).toMatch(/@topaz\/shared/);
+        expect(source).toMatch(/fetchUrl|loadImage/);
       });
 
-      it('handles HTTP errors with status code in message', () => {
-        expect(source).toMatch(/HTTP error.*statusCode/);
+      it('does not define an inline fetchUrl function', () => {
+        expect(source).not.toMatch(/async function fetchUrl/);
       });
     });
   }

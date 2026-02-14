@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateReadPath, toolError } from "@topaz/shared";
 import { handleUpscale } from "./tools/upscale.js";
 import { handleDenoise } from "./tools/denoise.js";
 import { handleSharpen } from "./tools/sharpen.js";
@@ -30,7 +31,8 @@ export function createServer(): McpServer {
     "enhance-config",
     "ui://enhance/config",
     {
-      description: "Interactive Enhancement Configurator UI for configuring upscale parameters",
+      description:
+        "Interactive Enhancement Configurator UI for configuring upscale parameters",
       mimeType: "text/html",
     },
     async () => ({
@@ -48,24 +50,89 @@ export function createServer(): McpServer {
     "upscale",
     "Enhance and upscale an image using Topaz Labs AI. Supports face enhancement, sharpening, denoising, and creative generation. Accepts a local file path or URL.",
     {
-      image: z.string().optional().describe("Local file path to image"),
-      url: z.string().optional().describe("URL to image (alternative to image)"),
-      model: z.string().optional().describe("Model name. Auto-selects if omitted."),
-      output_width: z.number().int().min(1).max(32000).optional().describe("Output width in pixels"),
-      output_height: z.number().int().min(1).max(32000).optional().describe("Output height in pixels"),
-      output_format: z.enum(["jpeg", "png", "tiff"]).optional().describe("Output format (default: png)"),
-      face_enhancement: z.boolean().optional().describe("Enable face enhancement"),
-      sharpen: z.number().min(0).max(1).optional().describe("Sharpen strength 0-1"),
-      denoise: z.number().min(0).max(1).optional().describe("Denoise strength 0-1"),
-      creativity: z.number().int().min(1).max(6).optional().describe("Creativity level 1-6 (generative models)"),
-      prompt: z.string().optional().describe("Text prompt (generative models)"),
+      image: z
+        .string()
+        .optional()
+        .describe("Local file path to image"),
+      url: z
+        .string()
+        .optional()
+        .describe("URL to image (alternative to image)"),
+      model: z
+        .string()
+        .optional()
+        .describe("Model name. Auto-selects if omitted."),
+      output_width: z
+        .number()
+        .int()
+        .min(1)
+        .max(32000)
+        .optional()
+        .describe("Output width in pixels"),
+      output_height: z
+        .number()
+        .int()
+        .min(1)
+        .max(32000)
+        .optional()
+        .describe("Output height in pixels"),
+      output_format: z
+        .enum(["jpeg", "png", "tiff"])
+        .optional()
+        .describe("Output format (default: png)"),
+      face_enhancement: z
+        .boolean()
+        .optional()
+        .describe("Enable face enhancement"),
+      sharpen: z
+        .number()
+        .min(0)
+        .max(1)
+        .optional()
+        .describe("Sharpen strength 0-1"),
+      denoise: z
+        .number()
+        .min(0)
+        .max(1)
+        .optional()
+        .describe("Denoise strength 0-1"),
+      creativity: z
+        .number()
+        .int()
+        .min(1)
+        .max(6)
+        .optional()
+        .describe("Creativity level 1-6 (generative models)"),
+      prompt: z
+        .string()
+        .optional()
+        .describe("Text prompt (generative models)"),
     },
     async (params) => {
-      if (!params.image && !params.url) {
-        return { content: [{ type: "text", text: "Error: Either image or url is required" }] };
+      try {
+        if (!params.image && !params.url) {
+          return toolError("Either image or url is required");
+        }
+        // Validate local file path if provided
+        const validatedParams = { ...params };
+        if (params.image) {
+          validatedParams.image = validateReadPath(params.image);
+        }
+        const result = await handleUpscale(
+          validatedParams as Parameters<typeof handleUpscale>[0],
+        );
+        // handleUpscale returns a string; errors start with ❌
+        if (result.startsWith("❌")) {
+          return toolError(result);
+        }
+        return {
+          content: [{ type: "text", text: result }],
+        };
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
       }
-      const result = await handleUpscale(params as Parameters<typeof handleUpscale>[0]);
-      return { content: [{ type: "text", text: result }] };
     },
   );
 
@@ -73,17 +140,45 @@ export function createServer(): McpServer {
     "denoise",
     "Remove noise from an image using dedicated Topaz Labs AI denoise models. Best for high-ISO, low-light, or grainy photos.",
     {
-      image: z.string().optional().describe("Local file path to image"),
-      url: z.string().optional().describe("URL to image (alternative to image)"),
-      model: z.enum(["Normal", "Strong", "Extreme", "Nyx High Fidelity"]).describe("Denoise model"),
-      output_format: z.enum(["jpeg", "png", "tiff"]).optional().describe("Output format (default: png)"),
+      image: z
+        .string()
+        .optional()
+        .describe("Local file path to image"),
+      url: z
+        .string()
+        .optional()
+        .describe("URL to image (alternative to image)"),
+      model: z
+        .enum(["Normal", "Strong", "Extreme", "Nyx High Fidelity"])
+        .describe("Denoise model"),
+      output_format: z
+        .enum(["jpeg", "png", "tiff"])
+        .optional()
+        .describe("Output format (default: png)"),
     },
     async (params) => {
-      if (!params.image && !params.url) {
-        return { content: [{ type: "text", text: "Error: Either image or url is required" }] };
+      try {
+        if (!params.image && !params.url) {
+          return toolError("Either image or url is required");
+        }
+        const validatedParams = { ...params };
+        if (params.image) {
+          validatedParams.image = validateReadPath(params.image);
+        }
+        const result = await handleDenoise(
+          validatedParams as Parameters<typeof handleDenoise>[0],
+        );
+        if (result.startsWith("❌")) {
+          return toolError(result);
+        }
+        return {
+          content: [{ type: "text", text: result }],
+        };
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
       }
-      const result = await handleDenoise(params as Parameters<typeof handleDenoise>[0]);
-      return { content: [{ type: "text", text: result }] };
     },
   );
 
@@ -91,17 +186,45 @@ export function createServer(): McpServer {
     "sharpen",
     "Sharpen or deblur an image using dedicated Topaz Labs AI sharpen models. Corrects lens blur, motion blur, and general softness.",
     {
-      image: z.string().optional().describe("Local file path to image"),
-      url: z.string().optional().describe("URL to image (alternative to image)"),
-      model: z.enum(["Standard", "Strong", "Lens Blur", "Motion Blur"]).describe("Sharpen model"),
-      output_format: z.enum(["jpeg", "png", "tiff"]).optional().describe("Output format (default: png)"),
+      image: z
+        .string()
+        .optional()
+        .describe("Local file path to image"),
+      url: z
+        .string()
+        .optional()
+        .describe("URL to image (alternative to image)"),
+      model: z
+        .enum(["Standard", "Strong", "Lens Blur", "Motion Blur"])
+        .describe("Sharpen model"),
+      output_format: z
+        .enum(["jpeg", "png", "tiff"])
+        .optional()
+        .describe("Output format (default: png)"),
     },
     async (params) => {
-      if (!params.image && !params.url) {
-        return { content: [{ type: "text", text: "Error: Either image or url is required" }] };
+      try {
+        if (!params.image && !params.url) {
+          return toolError("Either image or url is required");
+        }
+        const validatedParams = { ...params };
+        if (params.image) {
+          validatedParams.image = validateReadPath(params.image);
+        }
+        const result = await handleSharpen(
+          validatedParams as Parameters<typeof handleSharpen>[0],
+        );
+        if (result.startsWith("❌")) {
+          return toolError(result);
+        }
+        return {
+          content: [{ type: "text", text: result }],
+        };
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
       }
-      const result = await handleSharpen(params as Parameters<typeof handleSharpen>[0]);
-      return { content: [{ type: "text", text: result }] };
     },
   );
 
@@ -109,11 +232,19 @@ export function createServer(): McpServer {
     "status",
     "Check the progress and status of a Topaz image processing job.",
     {
-      process_id: z.string().describe("Process ID from a previous job submission"),
+      process_id: z
+        .string()
+        .describe("Process ID from a previous job submission"),
     },
     async (params) => {
-      const result = await handleStatus(params);
-      return { content: [{ type: "text", text: result }] };
+      try {
+        const result = await handleStatus(params);
+        return { content: [{ type: "text", text: result }] };
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
+      }
     },
   );
 

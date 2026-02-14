@@ -27,6 +27,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.11.0",
+    "@topaz/shared": "*",
     "sharp": "^0.33.0",
     "zod": "^3.25.76"
   },

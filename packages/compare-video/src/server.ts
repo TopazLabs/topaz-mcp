@@ -2,9 +2,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { execFileSync } from "node:child_process";
 import { existsSync, statSync, readFileSync, mkdirSync } from "node:fs";
-import { resolve, join, basename, extname } from "node:path";
+import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
+import { validateReadPath, toolError } from "@topaz/shared";
 
 interface VideoMeta {
   width: number;
@@ -26,7 +27,8 @@ function hasFfmpeg(): boolean {
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024 * 1024)
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
@@ -37,11 +39,21 @@ function isUrl(s: string): boolean {
 function getVideoMeta(input: string): VideoMeta {
   const probe = execFileSync(
     "ffprobe",
-    ["-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", input],
+    [
+      "-v",
+      "quiet",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      input,
+    ],
     { encoding: "utf-8", maxBuffer: 10 * 1024 * 1024 },
   );
   const data = JSON.parse(probe);
-  const videoStream = data.streams?.find((s: Record<string, unknown>) => s.codec_type === "video");
+  const videoStream = data.streams?.find(
+    (s: Record<string, unknown>) => s.codec_type === "video",
+  );
 
   const width = videoStream?.width ?? 0;
   const height = videoStream?.height ?? 0;
@@ -60,18 +72,48 @@ function getVideoMeta(input: string): VideoMeta {
   return { width, height, duration, codec, fileSize };
 }
 
-function extractFrame(input: string, outputPath: string, timeSec = 1): void {
+function extractFrame(
+  input: string,
+  outputPath: string,
+  timeSec = 1,
+): void {
   execFileSync(
     "ffmpeg",
-    ["-y", "-ss", String(timeSec), "-i", input, "-frames:v", "1", "-q:v", "2", outputPath],
+    [
+      "-y",
+      "-ss",
+      String(timeSec),
+      "-i",
+      input,
+      "-frames:v",
+      "1",
+      "-q:v",
+      "2",
+      outputPath,
+    ],
     { stdio: "pipe", maxBuffer: 10 * 1024 * 1024 },
   );
 }
 
-function createSideBySide(leftPath: string, rightPath: string, outputPath: string): void {
+function createSideBySide(
+  leftPath: string,
+  rightPath: string,
+  outputPath: string,
+): void {
   execFileSync(
     "ffmpeg",
-    ["-y", "-i", leftPath, "-i", rightPath, "-filter_complex", "[0][1]hstack=inputs=2", "-q:v", "2", outputPath],
+    [
+      "-y",
+      "-i",
+      leftPath,
+      "-i",
+      rightPath,
+      "-filter_complex",
+      "[0][1]hstack=inputs=2",
+      "-q:v",
+      "2",
+      outputPath,
+    ],
     { stdio: "pipe", maxBuffer: 10 * 1024 * 1024 },
   );
 }
@@ -86,61 +128,102 @@ export function createServer(): McpServer {
     "compare",
     "Compare two videos by extracting representative frames and showing metadata (resolution, duration, codec, file size). Requires ffmpeg.",
     {
-      before: z.string().describe('Path or URL to the "before" video'),
-      after: z.string().describe('Path or URL to the "after" video'),
-      label_before: z.string().optional().default("Before").describe("Label for the before video"),
-      label_after: z.string().optional().default("After").describe("Label for the after video"),
+      before: z
+        .string()
+        .describe('Path or URL to the "before" video'),
+      after: z
+        .string()
+        .describe('Path or URL to the "after" video'),
+      label_before: z
+        .string()
+        .optional()
+        .default("Before")
+        .describe("Label for the before video"),
+      label_after: z
+        .string()
+        .optional()
+        .default("After")
+        .describe("Label for the after video"),
     },
     async ({ before, after, label_before, label_after }) => {
-      if (!hasFfmpeg()) {
-        return {
-          content: [{
-            type: "text" as const,
-            text: "❌ ffmpeg is not installed or not in PATH. Install ffmpeg to use video comparison.\n\nInstall: https://ffmpeg.org/download.html",
-          }],
-        };
-      }
-
-      const beforePath = isUrl(before) ? before : resolve(before);
-      const afterPath = isUrl(after) ? after : resolve(after);
-
-      // Validate local files exist
-      if (!isUrl(before) && !existsSync(beforePath)) {
-        return { content: [{ type: "text" as const, text: `❌ Before video not found: ${beforePath}` }] };
-      }
-      if (!isUrl(after) && !existsSync(afterPath)) {
-        return { content: [{ type: "text" as const, text: `❌ After video not found: ${afterPath}` }] };
-      }
-
-      // Get metadata
-      let beforeMeta: VideoMeta;
-      let afterMeta: VideoMeta;
       try {
-        beforeMeta = getVideoMeta(beforePath);
-      } catch (e) {
-        return { content: [{ type: "text" as const, text: `❌ Failed to read before video metadata: ${e}` }] };
-      }
-      try {
-        afterMeta = getVideoMeta(afterPath);
-      } catch (e) {
-        return { content: [{ type: "text" as const, text: `❌ Failed to read after video metadata: ${e}` }] };
-      }
+        if (!hasFfmpeg()) {
+          return toolError(
+            "ffmpeg is not installed or not in PATH. Install ffmpeg to use video comparison.\n\nInstall: https://ffmpeg.org/download.html",
+          );
+        }
 
-      // Extract frames and create side-by-side
-      const workDir = join(tmpdir(), `topaz-compare-video-${randomUUID()}`);
-      mkdirSync(workDir, { recursive: true });
+        const beforePath = isUrl(before) ? before : validateReadPath(before);
+        const afterPath = isUrl(after) ? after : validateReadPath(after);
 
-      const beforeFrame = join(workDir, "before.jpg");
-      const afterFrame = join(workDir, "after.jpg");
-      const sideBySide = join(workDir, "comparison.jpg");
+        // Validate local files exist
+        if (!isUrl(before) && !existsSync(beforePath)) {
+          return toolError(`Before video not found: ${beforePath}`);
+        }
+        if (!isUrl(after) && !existsSync(afterPath)) {
+          return toolError(`After video not found: ${afterPath}`);
+        }
 
-      try {
-        extractFrame(beforePath, beforeFrame);
-        extractFrame(afterPath, afterFrame);
-        createSideBySide(beforeFrame, afterFrame, sideBySide);
-      } catch (e) {
-        // Frame extraction failed — return text-only comparison
-        const textResult = [
+        // Get metadata
+        let beforeMeta: VideoMeta;
+        let afterMeta: VideoMeta;
+        try {
+          beforeMeta = getVideoMeta(beforePath);
+        } catch (e) {
+          return toolError(
+            `Failed to read before video metadata: ${e instanceof Error ? e.message : e}`,
+          );
+        }
+        try {
+          afterMeta = getVideoMeta(afterPath);
+        } catch (e) {
+          return toolError(
+            `Failed to read after video metadata: ${e instanceof Error ? e.message : e}`,
+          );
+        }
+
+        // Extract frames and create side-by-side
+        const workDir = join(
+          tmpdir(),
+          `topaz-compare-video-${randomUUID()}`,
+        );
+        mkdirSync(workDir, { recursive: true });
+
+        const beforeFrame = join(workDir, "before.jpg");
+        const afterFrame = join(workDir, "after.jpg");
+        const sideBySide = join(workDir, "comparison.jpg");
+
+        try {
+          extractFrame(beforePath, beforeFrame);
+          extractFrame(afterPath, afterFrame);
+          createSideBySide(beforeFrame, afterFrame, sideBySide);
+        } catch (e) {
+          // Frame extraction failed — return text-only comparison
+          const textResult = [
+            `📊 Video Comparison`,
+            ``,
+            `**${label_before}:** ${before}`,
+            `  Resolution: ${beforeMeta.width}×${beforeMeta.height}`,
+            `  Duration: ${beforeMeta.duration}`,
+            `  Codec: ${beforeMeta.codec}`,
+            `  File size: ${beforeMeta.fileSize}`,
+            ``,
+            `**${label_after}:** ${after}`,
+            `  Resolution: ${afterMeta.width}×${afterMeta.height}`,
+            `  Duration: ${afterMeta.duration}`,
+            `  Codec: ${afterMeta.codec}`,
+            `  File size: ${afterMeta.fileSize}`,
+            ``,
+            `⚠️ Frame extraction failed: ${e}`,
+          ].join("\n");
+
+          return {
+            content: [{ type: "text" as const, text: textResult }],
+          };
+        }
+
+        // Build response with image + text
+        const textSummary = [
           `📊 Video Comparison`,
           ``,
           `**${label_before}:** ${before}`,
@@ -155,43 +238,26 @@ export function createServer(): McpServer {
           `  Codec: ${afterMeta.codec}`,
           `  File size: ${afterMeta.fileSize}`,
           ``,
-          `⚠️ Frame extraction failed: ${e}`,
+          `Side-by-side frame comparison (at 1s mark): ${sideBySide}`,
         ].join("\n");
 
-        return { content: [{ type: "text" as const, text: textResult }] };
+        const imageData = readFileSync(sideBySide).toString("base64");
+
+        return {
+          content: [
+            { type: "text" as const, text: textSummary },
+            {
+              type: "image" as const,
+              data: imageData,
+              mimeType: "image/jpeg",
+            },
+          ],
+        };
+      } catch (err) {
+        return toolError(
+          err instanceof Error ? err.message : String(err),
+        );
       }
-
-      // Build response with image + text
-      const textSummary = [
-        `📊 Video Comparison`,
-        ``,
-        `**${label_before}:** ${before}`,
-        `  Resolution: ${beforeMeta.width}×${beforeMeta.height}`,
-        `  Duration: ${beforeMeta.duration}`,
-        `  Codec: ${beforeMeta.codec}`,
-        `  File size: ${beforeMeta.fileSize}`,
-        ``,
-        `**${label_after}:** ${after}`,
-        `  Resolution: ${afterMeta.width}×${afterMeta.height}`,
-        `  Duration: ${afterMeta.duration}`,
-        `  Codec: ${afterMeta.codec}`,
-        `  File size: ${afterMeta.fileSize}`,
-        ``,
-        `Side-by-side frame comparison (at 1s mark): ${sideBySide}`,
-      ].join("\n");
-
-      const imageData = readFileSync(sideBySide).toString("base64");
-
-      return {
-        content: [
-          { type: "text" as const, text: textSummary },
-          {
-            type: "image" as const,
-            data: imageData,
-            mimeType: "image/jpeg",
-          },
-        ],
-      };
     },
   );
 

@@ -29,7 +29,8 @@
   "author": "Topaz Labs <hello@topazlabs.com>",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1"
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@topaz/shared": "*"
   },
   "devDependencies": {
     "@types/node": "^25.2.3",
