@@ -21,6 +21,10 @@ export async function handleSharpen(input: SharpenInput): Promise<string> {
     return `❌ Sharpen failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 
+  if (status.status === "Cancelled") {
+    return `❌ Sharpen was cancelled.\nProcess ID: ${process_id}`;
+  }
+
   const ext = input.output_format ?? "png";
   const outputPath = path.join(os.tmpdir(), `topaz-sharpen-${process_id}.${ext}`);
   await downloadResult(process_id, outputPath);

@@ -40,6 +40,10 @@ export async function handleUpscale(input: UpscaleInput): Promise<string> {
     return `❌ Enhancement failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 
+  if (status.status === "Cancelled") {
+    return `❌ Enhancement was cancelled.\nProcess ID: ${process_id}`;
+  }
+
   const ext = input.output_format ?? "png";
   const outputPath = path.join(os.tmpdir(), `topaz-${process_id}.${ext}`);
   await downloadResult(process_id, outputPath);

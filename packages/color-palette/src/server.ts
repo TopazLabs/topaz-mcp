@@ -7,7 +7,7 @@ import https from "node:https";
 import http from "node:http";
 
 async function fetchUrl(url: string, redirectCount = 0): Promise<Buffer> {
-  if (redirectCount > 5) {
+  if (redirectCount >= 5) {
     throw new Error("Too many redirects (max 5)");
   }
   return new Promise((resolve, reject) => {

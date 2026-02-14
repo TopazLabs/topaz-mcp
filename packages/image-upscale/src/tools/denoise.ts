@@ -21,6 +21,10 @@ export async function handleDenoise(input: DenoiseInput): Promise<string> {
     return `❌ Denoise failed: ${status.error ?? "Unknown error"}\nProcess ID: ${process_id}`;
   }
 
+  if (status.status === "Cancelled") {
+    return `❌ Denoise was cancelled.\nProcess ID: ${process_id}`;
+  }
+
   const ext = input.output_format ?? "png";
   const outputPath = path.join(os.tmpdir(), `topaz-denoise-${process_id}.${ext}`);
   await downloadResult(process_id, outputPath);
