@@ -71,7 +71,7 @@ describe("endpoint routing", () => {
       .mockResolvedValue(jsonResponse({ process_id: "pid-2", eta: 30 }));
     vi.stubGlobal("fetch", mockFetch);
 
-    await client.enhance({ model: "Recovery V2" });
+    await client.enhance({ model: "Recover 3" });
     const url = mockFetch.mock.calls[0][0] as string;
     expect(url).toContain("/enhance-gen/async");
   });
@@ -79,8 +79,7 @@ describe("endpoint routing", () => {
   for (const model of [
     "Redefine",
     "Standard MAX",
-    "Wonder",
-    "Bloom",
+    "Wonder 2",
   ] as const) {
     it(`enhance with "${model}" routes to /enhance-gen/async`, async () => {
       const mockFetch = vi
@@ -101,7 +100,6 @@ describe("endpoint routing", () => {
     "Low Resolution V2",
     "CGI",
     "High Fidelity V2",
-    "Text Refine",
   ] as const) {
     it(`enhance with "${model}" routes to /enhance/async`, async () => {
       const mockFetch = vi

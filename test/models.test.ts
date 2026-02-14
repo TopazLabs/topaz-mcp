@@ -10,8 +10,8 @@ import {
 } from "../packages/mcp/src/api/models.js";
 
 describe("ENHANCE_MODELS", () => {
-  it("has 11 models total", () => {
-    expect(Object.keys(ENHANCE_MODELS)).toHaveLength(11);
+  it("has 8 models total", () => {
+    expect(Object.keys(ENHANCE_MODELS)).toHaveLength(8);
   });
 
   it("includes Standard V2", () => {
@@ -19,25 +19,23 @@ describe("ENHANCE_MODELS", () => {
     expect(ENHANCE_MODELS["Standard V2"].type).toBe("standard");
   });
 
-  it("includes Wonder as generative", () => {
-    expect(ENHANCE_MODELS["Wonder"]).toBeDefined();
-    expect(ENHANCE_MODELS["Wonder"].type).toBe("generative");
+  it("includes Wonder 2 as generative", () => {
+    expect(ENHANCE_MODELS["Wonder 2"]).toBeDefined();
+    expect(ENHANCE_MODELS["Wonder 2"].type).toBe("generative");
   });
 });
 
 describe("isGenerativeEnhanceModel", () => {
   it("returns true for generative models", () => {
-    expect(isGenerativeEnhanceModel("Wonder")).toBe(true);
     expect(isGenerativeEnhanceModel("Redefine")).toBe(true);
-    expect(isGenerativeEnhanceModel("Recovery V2")).toBe(true);
+    expect(isGenerativeEnhanceModel("Recover 3")).toBe(true);
     expect(isGenerativeEnhanceModel("Standard MAX")).toBe(true);
-    expect(isGenerativeEnhanceModel("Bloom")).toBe(true);
+    expect(isGenerativeEnhanceModel("Wonder 2")).toBe(true);
   });
 
   it("returns false for standard models", () => {
     expect(isGenerativeEnhanceModel("Standard V2")).toBe(false);
     expect(isGenerativeEnhanceModel("CGI")).toBe(false);
-    expect(isGenerativeEnhanceModel("Text Refine")).toBe(false);
   });
 });
 

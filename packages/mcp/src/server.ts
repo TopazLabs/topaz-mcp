@@ -50,7 +50,7 @@ export function createServer(): McpServer {
           .string()
           .optional()
           .describe(
-            "Model name. Defaults to Standard V2 if omitted. Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Wonder 2, Bloom",
+            "Model name. Defaults to Standard V2 if omitted. Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Redefine, Recover 3, Standard MAX, Wonder 2",
           ),
       },
     },

@@ -46,13 +46,10 @@ model: "Standard V2"            # Optional: defaults to Standard V2
 | Low Resolution V2 | standard | Tiny images, thumbnails |
 | CGI | standard | Digital art, renders, illustrations |
 | High Fidelity V2 | standard | High-quality sources needing upscale |
-| Text Refine | standard | Screenshots, documents, text-heavy images |
 | Redefine | generative | Creative reinterpretation |
-| Recovery V2 | generative | Old or damaged photos |
+| Recover 3 | generative | Low-res images, old photos |
 | Standard MAX | generative | Maximum quality, slower |
-| Wonder | generative | General enhancement |
 | Wonder 2 | generative | Nature photography, portraits, fine detail |
-| Bloom | generative | Stylistic/artistic enhancement |
 
 ## Environment Variables
 

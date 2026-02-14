@@ -27,50 +27,33 @@ export const ENHANCE_MODELS: Record<EnhanceModel, ModelInfo> = {
     type: "standard",
     bestFor: "Already-good photos needing upscale",
   },
-  "Text Refine": {
-    description: "Preserves and sharpens text in images",
-    type: "standard",
-    bestFor: "Screenshots, documents, text-heavy images",
-  },
   Redefine: {
     description: "AI-powered creative enhancement",
     type: "generative",
     bestFor: "Creative reinterpretation",
   },
-  "Recovery V2": {
-    description: "Restores old, damaged, or heavily degraded photos",
+  "Recover 3": {
+    description: "Upscale low-res images into high-fidelity results with natural detail",
     type: "generative",
-    bestFor: "Old photos, damaged images",
+    bestFor: "Low-res images, old photos",
   },
   "Standard MAX": {
     description: "Maximum quality generative enhancement",
     type: "generative",
     bestFor: "Best possible quality, slow",
   },
-  Wonder: {
-    description: "Simple, reliable enhancement for all input quality levels",
-    type: "generative",
-    bestFor: "General enhancement",
-  },
   "Wonder 2": {
     description: "Precision sharpening for organic textures — fur, feathers, skin, hair",
     type: "generative",
     bestFor: "Nature photography, portraits, fine detail",
   },
-  Bloom: {
-    description: "Creative/artistic generative enhancement",
-    type: "generative",
-    bestFor: "Stylistic detail, creative enhancement",
-  },
 };
 
 const GENERATIVE_ENHANCE_MODELS = new Set<string>([
   "Redefine",
-  "Recovery V2",
+  "Recover 3",
   "Standard MAX",
-  "Wonder",
   "Wonder 2",
-  "Bloom",
 ]);
 
 export function isGenerativeEnhanceModel(

@@ -5,16 +5,13 @@ export type EnhanceStandardModel =
   | "Standard V2"
   | "Low Resolution V2"
   | "CGI"
-  | "High Fidelity V2"
-  | "Text Refine";
+  | "High Fidelity V2";
 
 export type EnhanceGenerativeModel =
   | "Redefine"
-  | "Recovery V2"
+  | "Recover 3"
   | "Standard MAX"
-  | "Wonder"
-  | "Wonder 2"
-  | "Bloom";
+  | "Wonder 2";
 
 export type EnhanceModel = EnhanceStandardModel | EnhanceGenerativeModel;
 
