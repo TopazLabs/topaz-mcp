@@ -143,9 +143,17 @@ export async function handleEnhance(
     const { process_id } = await client.enhance(req);
     const status = await client.pollUntilComplete(process_id);
 
+    // Build descriptive output filename: origname_2x_topaz_standardv2
+    const baseName = path.basename(imageFilename, path.extname(imageFilename));
+    const scaleLabel = targetSize.width === origWidth && targetSize.height === origHeight
+      ? "1x"
+      : `${Math.round(targetSize.width / origWidth * 10) / 10}x`;
+    const modelSlug = selectedModel.toLowerCase().replace(/\s+/g, "");
+    const outputName = `${baseName}_${scaleLabel}_topaz_${modelSlug}`;
+
     // Download result — save next to input file, or temp dir for URLs
     const outputDir = inputDir ?? path.join(os.tmpdir(), "topaz-mcp");
-    const outputPath = await client.downloadToFile(process_id, outputDir);
+    const outputPath = await client.downloadToFile(process_id, outputDir, outputName);
     const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
 
     const modelInfo = ENHANCE_MODELS[selectedModel];

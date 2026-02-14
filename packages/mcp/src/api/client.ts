@@ -134,7 +134,11 @@ export class TopazClient {
     return (await resp.json()) as DownloadResponse;
   }
 
-  async downloadToFile(processId: string, outputDir: string): Promise<string> {
+  async downloadToFile(
+    processId: string,
+    outputDir: string,
+    outputFilename?: string,
+  ): Promise<string> {
     const { download_url } = await this.getDownloadUrl(processId);
     const resp = await fetch(download_url);
     if (!resp.ok) {
@@ -150,7 +154,9 @@ export class TopazClient {
       "image/tiff": ".tiff",
     };
     const ext = extMap[ct] ?? ".png";
-    const filename = `topaz-${processId}${ext}`;
+    const filename = outputFilename
+      ? `${outputFilename}${ext}`
+      : `topaz-${processId}${ext}`;
     const filepath = path.join(outputDir, filename);
     fs.mkdirSync(outputDir, { recursive: true });
     const buffer = Buffer.from(await resp.arrayBuffer());
