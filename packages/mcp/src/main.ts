@@ -1,8 +1,14 @@
 #!/usr/bin/env node
-import { createMain } from "./lib/create-main.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./server.js";
 
-createMain(createServer).catch((err) => {
+async function main(): Promise<void> {
+  const server = createServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((err) => {
   console.error("Fatal:", err);
   process.exit(1);
 });
