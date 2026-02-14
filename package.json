@@ -13,7 +13,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm --workspaces run build",
+    "build": "npm run build -w packages/shared && npm --workspaces run build",
     "lint": "npm --workspaces run lint --if-present",
     "test": "vitest run"
   },

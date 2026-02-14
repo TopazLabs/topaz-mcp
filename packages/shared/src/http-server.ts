@@ -1,0 +1,287 @@
+/**
+ * Shared HTTP transport with security hardening.
+ *
+ * - Bearer token auth (MCP_AUTH_TOKEN env var, required)
+ * - CORS restriction (MCP_CORS_ORIGIN env var, default: deny)
+ * - Rate limiting (100 req/min per IP)
+ * - Request body size limit (50 MB)
+ * - Session TTL (30 min inactivity) + cleanup + max sessions (100)
+ * - Graceful shutdown on SIGTERM/SIGINT
+ */
+import {
+  createServer as createNodeHttpServer,
+  type IncomingMessage,
+  type ServerResponse,
+  type Server,
+} from "node:http";
+import { randomUUID } from "node:crypto";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
+// ---------------------------------------------------------------------------
+// Rate limiter
+// ---------------------------------------------------------------------------
+
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 100;
+const rateLimitMap = new Map<string, RateLimitEntry>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+
+  entry.count++;
+  return entry.count <= RATE_LIMIT_MAX;
+}
+
+// Background cleanup for stale rate-limit entries
+const rateLimitCleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitMap) {
+    if (now > entry.resetAt) rateLimitMap.delete(ip);
+  }
+}, RATE_LIMIT_WINDOW_MS);
+rateLimitCleanup.unref();
+
+// ---------------------------------------------------------------------------
+// Session management
+// ---------------------------------------------------------------------------
+
+interface SessionEntry {
+  transport: StreamableHTTPServerTransport;
+  lastActivity: number;
+}
+
+const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const SESSION_CLEANUP_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const MAX_SESSIONS = 100;
+const MAX_BODY_SIZE = 50 * 1024 * 1024; // 50 MB
+
+// ---------------------------------------------------------------------------
+// Server factory
+// ---------------------------------------------------------------------------
+
+export interface HttpServerOptions {
+  createServer: () => McpServer;
+  port?: number;
+}
+
+export async function startHttpServer(
+  options: HttpServerOptions,
+): Promise<Server> {
+  const port = options.port ?? parseInt(process.env.PORT || "3001", 10);
+
+  // Fail secure: require auth token
+  const authToken = process.env.MCP_AUTH_TOKEN;
+  if (!authToken) {
+    console.error(
+      "FATAL: MCP_AUTH_TOKEN environment variable is required for HTTP mode.",
+    );
+    console.error(
+      "Set it before starting: MCP_AUTH_TOKEN=<token> PORT=3001 node dist/main.js",
+    );
+    process.exit(1);
+  }
+
+  const corsOrigin = process.env.MCP_CORS_ORIGIN || "";
+
+  const sessions = new Map<string, SessionEntry>();
+
+  // Periodic session cleanup
+  const sessionCleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [id, entry] of sessions) {
+      if (now - entry.lastActivity > SESSION_TTL_MS) {
+        try {
+          entry.transport.close();
+        } catch {
+          /* already closed */
+        }
+        sessions.delete(id);
+      }
+    }
+  }, SESSION_CLEANUP_INTERVAL_MS);
+
+  function getClientIp(req: IncomingMessage): string {
+    const forwarded = req.headers["x-forwarded-for"];
+    if (typeof forwarded === "string") return forwarded.split(",")[0].trim();
+    return req.socket.remoteAddress ?? "unknown";
+  }
+
+  function setCorsHeaders(res: ServerResponse): void {
+    if (corsOrigin) {
+      res.setHeader("Access-Control-Allow-Origin", corsOrigin);
+    }
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, DELETE, OPTIONS",
+    );
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, mcp-session-id, Authorization",
+    );
+    res.setHeader("Access-Control-Expose-Headers", "mcp-session-id");
+  }
+
+  function checkAuth(req: IncomingMessage, res: ServerResponse): boolean {
+    const header = req.headers.authorization;
+    if (!header || header !== `Bearer ${authToken}`) {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({ error: "Unauthorized: valid Bearer token required" }),
+      );
+      return false;
+    }
+    return true;
+  }
+
+  function checkBodySize(req: IncomingMessage, res: ServerResponse): boolean {
+    const cl = parseInt(req.headers["content-length"] ?? "0", 10);
+    if (cl > MAX_BODY_SIZE) {
+      res.writeHead(413, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: `Request body too large (max ${MAX_BODY_SIZE / (1024 * 1024)}MB)`,
+        }),
+      );
+      return false;
+    }
+    return true;
+  }
+
+  const httpServer = createNodeHttpServer(
+    async (req: IncomingMessage, res: ServerResponse) => {
+      setCorsHeaders(res);
+
+      if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+
+      // Health check — no auth required
+      if (req.url === "/health") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: "ok" }));
+        return;
+      }
+
+      // Rate limiting
+      const clientIp = getClientIp(req);
+      if (!checkRateLimit(clientIp)) {
+        res.writeHead(429, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({ error: "Too many requests. Try again later." }),
+        );
+        return;
+      }
+
+      // Auth
+      if (!checkAuth(req, res)) return;
+
+      // Body size
+      if (!checkBodySize(req, res)) return;
+
+      // MCP endpoint
+      if (req.url === "/mcp") {
+        const sessionId = req.headers["mcp-session-id"] as string | undefined;
+
+        // Existing session
+        if (sessionId) {
+          const entry = sessions.get(sessionId);
+          if (entry) {
+            entry.lastActivity = Date.now();
+            await entry.transport.handleRequest(req, res);
+            return;
+          }
+          res.writeHead(404, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: "Session not found" }));
+          return;
+        }
+
+        // New session
+        if (req.method === "POST") {
+          if (sessions.size >= MAX_SESSIONS) {
+            res.writeHead(503, { "Content-Type": "application/json" });
+            res.end(
+              JSON.stringify({
+                error: "Too many active sessions. Try again later.",
+              }),
+            );
+            return;
+          }
+
+          const transport = new StreamableHTTPServerTransport({
+            sessionIdGenerator: () => randomUUID(),
+          });
+          const server = options.createServer();
+          await server.connect(transport);
+
+          transport.onclose = () => {
+            if (transport.sessionId) {
+              sessions.delete(transport.sessionId);
+            }
+          };
+
+          await transport.handleRequest(req, res);
+
+          if (transport.sessionId) {
+            sessions.set(transport.sessionId, {
+              transport,
+              lastActivity: Date.now(),
+            });
+          }
+          return;
+        }
+
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Bad request: missing session ID" }));
+        return;
+      }
+
+      res.writeHead(404);
+      res.end("Not found");
+    },
+  );
+
+  // Graceful shutdown
+  function shutdown() {
+    clearInterval(sessionCleanup);
+    httpServer.close(() => {
+      for (const [, entry] of sessions) {
+        try {
+          entry.transport.close();
+        } catch {
+          /* ok */
+        }
+      }
+      process.exit(0);
+    });
+    // Force exit after 5s
+    setTimeout(() => process.exit(1), 5000).unref();
+  }
+
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+
+  httpServer.listen(port, () => {
+    const url = `http://localhost:${port}`;
+    console.error(`MCP Streamable HTTP server listening on port ${port}`);
+    console.error(`  Health: ${url}/health`);
+    console.error(`  MCP:    ${url}/mcp`);
+    console.error(`  Auth:   Bearer token required`);
+    console.error(`  CORS:   ${corsOrigin || "(denied)"}`);
+  });
+
+  return httpServer;
+}

@@ -1,0 +1,159 @@
+/**
+ * Path security — validates file paths against allowed directories.
+ *
+ * - stdio mode: CWD + temp + TOPAZ_ALLOWED_DIRS
+ * - http mode: temp only (no filesystem access)
+ * - Always blocks sensitive paths (/etc, ~/.ssh, etc.)
+ * - Blocks symlinks that escape allowed directories
+ */
+import * as path from "node:path";
+import * as fs from "node:fs";
+import * as os from "node:os";
+
+export type TransportMode = "stdio" | "http";
+
+export interface PathSecurityConfig {
+  mode: TransportMode;
+  allowedDirs?: string[];
+}
+
+let config: PathSecurityConfig = { mode: "stdio" };
+
+/** Sensitive directory prefixes that should never be accessed */
+const SENSITIVE_PREFIXES = [
+  "/etc/",
+  "/root/",
+  "/proc/",
+  "/sys/",
+  "/dev/",
+  "/var/run/",
+];
+
+function getSensitivePrefixes(): string[] {
+  const home = os.homedir();
+  return [
+    ...SENSITIVE_PREFIXES,
+    path.join(home, ".ssh") + "/",
+    path.join(home, ".gnupg") + "/",
+    path.join(home, ".aws") + "/",
+  ];
+}
+
+function isSensitivePath(p: string): boolean {
+  const withTrailing = p.endsWith("/") ? p : p + "/";
+  const prefixes = getSensitivePrefixes();
+  for (const prefix of prefixes) {
+    if (withTrailing.startsWith(prefix) || p === prefix.slice(0, -1)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function resolveReal(p: string): string {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return p;
+  }
+}
+
+function getAllowedDirs(): string[] {
+  const tmpDir = path.resolve(os.tmpdir());
+  const tmpDirReal = resolveReal(tmpDir);
+
+  if (config.mode === "http") {
+    const dirs = [tmpDir];
+    if (tmpDirReal !== tmpDir) dirs.push(tmpDirReal);
+    return dirs;
+  }
+
+  // stdio mode: CWD + temp + configured dirs
+  const cwd = path.resolve(process.cwd());
+  const cwdReal = resolveReal(cwd);
+  const dirs = [cwd, tmpDir];
+  if (cwdReal !== cwd) dirs.push(cwdReal);
+  if (tmpDirReal !== tmpDir) dirs.push(tmpDirReal);
+
+  // Additional dirs from env
+  const envDirs = process.env.TOPAZ_ALLOWED_DIRS;
+  if (envDirs) {
+    for (const d of envDirs.split(",")) {
+      const trimmed = d.trim();
+      if (trimmed) {
+        const resolved = path.resolve(trimmed);
+        dirs.push(resolved);
+        const real = resolveReal(resolved);
+        if (real !== resolved) dirs.push(real);
+      }
+    }
+  }
+
+  // Programmatic allowed dirs
+  if (config.allowedDirs) {
+    for (const d of config.allowedDirs) {
+      const resolved = path.resolve(d);
+      dirs.push(resolved);
+      const real = resolveReal(resolved);
+      if (real !== resolved) dirs.push(real);
+    }
+  }
+
+  return dirs;
+}
+
+function isWithinAllowedDirs(realPath: string): boolean {
+  const allowed = getAllowedDirs();
+  return allowed.some(
+    (dir) => realPath === dir || realPath.startsWith(dir + path.sep),
+  );
+}
+
+function validatePath(inputPath: string): string {
+  const resolved = path.resolve(inputPath);
+
+  // Resolve symlinks for the actual check
+  let realPath: string;
+  try {
+    realPath = fs.realpathSync(resolved);
+  } catch {
+    // File doesn't exist yet — check the resolved path directly
+    realPath = resolved;
+  }
+
+  // Block sensitive paths
+  if (isSensitivePath(realPath)) {
+    throw new Error("Access denied: path is in a restricted location");
+  }
+
+  // Check allowed directories
+  if (!isWithinAllowedDirs(realPath)) {
+    throw new Error("Access denied: path is outside allowed directories");
+  }
+
+  return resolved;
+}
+
+/**
+ * Configure path security. Call once at startup before any tool handlers run.
+ * Default: stdio mode (CWD + temp allowed).
+ */
+export function configurePathSecurity(options: PathSecurityConfig): void {
+  config = { ...options };
+}
+
+/**
+ * Validate a file path for reading. Returns the resolved absolute path.
+ * Throws if the path is outside allowed directories or in a sensitive location.
+ */
+export function validateReadPath(inputPath: string): string {
+  return validatePath(inputPath);
+}
+
+/**
+ * Validate a file path for writing. Returns the resolved absolute path.
+ * Throws if the path is outside allowed directories or in a sensitive location.
+ */
+export function validateWritePath(inputPath: string): string {
+  return validatePath(inputPath);
+}
