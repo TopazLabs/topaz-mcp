@@ -48,9 +48,14 @@ export const ENHANCE_MODELS: Record<EnhanceModel, ModelInfo> = {
     bestFor: "Best possible quality, slow",
   },
   Wonder: {
-    description: "Best for low-res images with text, logos, or fine detail",
+    description: "Simple, reliable enhancement for all input quality levels",
     type: "generative",
-    bestFor: "Low-res images, text, logos",
+    bestFor: "General enhancement",
+  },
+  "Wonder 2": {
+    description: "Precision sharpening for organic textures — fur, feathers, skin, hair",
+    type: "generative",
+    bestFor: "Nature photography, portraits, fine detail",
   },
   Bloom: {
     description: "Creative/artistic generative enhancement",
@@ -64,6 +69,7 @@ const GENERATIVE_ENHANCE_MODELS = new Set<string>([
   "Recovery V2",
   "Standard MAX",
   "Wonder",
+  "Wonder 2",
   "Bloom",
 ]);
 

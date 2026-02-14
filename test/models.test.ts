@@ -10,8 +10,8 @@ import {
 } from "../packages/mcp/src/api/models.js";
 
 describe("ENHANCE_MODELS", () => {
-  it("has 10 models total", () => {
-    expect(Object.keys(ENHANCE_MODELS)).toHaveLength(10);
+  it("has 11 models total", () => {
+    expect(Object.keys(ENHANCE_MODELS)).toHaveLength(11);
   });
 
   it("includes Standard V2", () => {

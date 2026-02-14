@@ -55,7 +55,8 @@ model: "Wonder"                 # Optional: auto-selects if omitted
 | Redefine | generative | Creative reinterpretation |
 | Recovery V2 | generative | Old or damaged photos |
 | Standard MAX | generative | Maximum quality, slower |
-| Wonder | generative | Low-res images, text, logos |
+| Wonder | generative | General enhancement |
+| Wonder 2 | generative | Nature photography, portraits, fine detail |
 | Bloom | generative | Stylistic/artistic enhancement |
 
 ### `compare`

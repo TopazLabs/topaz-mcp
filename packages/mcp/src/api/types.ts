@@ -13,6 +13,7 @@ export type EnhanceGenerativeModel =
   | "Recovery V2"
   | "Standard MAX"
   | "Wonder"
+  | "Wonder 2"
   | "Bloom";
 
 export type EnhanceModel = EnhanceStandardModel | EnhanceGenerativeModel;
