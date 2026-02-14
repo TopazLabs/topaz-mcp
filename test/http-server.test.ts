@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import * as http from "node:http";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { startHttpServer } from "@topazlabs/shared";
+import { startHttpServer } from "../packages/mcp/src/lib/http-server.js";
 
 /**
  * Integration tests for the shared HTTP server: rate limiting, CORS, auth.

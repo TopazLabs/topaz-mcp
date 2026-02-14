@@ -6,7 +6,7 @@ import {
   validateReadPath,
   validateWritePath,
   configurePathSecurity,
-} from "@topazlabs/shared";
+} from "../packages/mcp/src/lib/path-security.js";
 
 describe("path-security", () => {
   const originalCwd = process.cwd();

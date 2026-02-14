@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateUrl } from "@topazlabs/shared";
+import { validateUrl } from "../packages/mcp/src/lib/fetch-url.js";
 
 describe("fetch-url", () => {
   // -----------------------------------------------------------------------

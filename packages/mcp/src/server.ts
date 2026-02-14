@@ -3,7 +3,7 @@ import { z } from "zod";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { toolError } from "@topazlabs/shared";
+import { toolError } from "./lib/errors.js";
 import { TopazClient } from "./api/client.js";
 import { handleEnhance } from "./tools/enhance.js";
 import { handleCompare } from "./tools/compare.js";

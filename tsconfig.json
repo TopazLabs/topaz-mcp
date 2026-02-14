@@ -12,6 +12,6 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": ["packages/*/src"],
+  "include": ["packages/mcp/src"],
   "exclude": ["node_modules", "dist"]
 }

@@ -95,11 +95,18 @@ function hasSymlinkEscape(filePath: string): boolean {
       const stat = fs.lstatSync(current);
       if (stat.isSymbolicLink()) {
         const target = fs.realpathSync(current);
-        if (
-          !allowed.some(
-            (dir) => target === dir || target.startsWith(dir + path.sep),
-          )
-        ) {
+        // A symlink is safe if:
+        // 1. It resolves within an allowed directory, OR
+        // 2. It resolves to an ancestor of an allowed directory
+        //    (e.g. macOS /var → /private/var when allowed dir is /private/var/folders/.../T)
+        //    The final resolved path is already verified by isWithinAllowedDirs().
+        const isWithinAllowed = allowed.some(
+          (dir) => target === dir || target.startsWith(dir + path.sep),
+        );
+        const isAncestorOfAllowed = allowed.some(
+          (dir) => dir.startsWith(target + path.sep),
+        );
+        if (!isWithinAllowed && !isAncestorOfAllowed) {
           return true;
         }
       }

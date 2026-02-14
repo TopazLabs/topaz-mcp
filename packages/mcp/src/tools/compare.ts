@@ -3,7 +3,8 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { validateReadPath, loadImage } from "@topazlabs/shared";
+import { validateReadPath } from "../lib/path-security.js";
+import { loadImage } from "../lib/fetch-url.js";
 
 /** Maximum image size in bytes before we resize for the comparison viewer */
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB

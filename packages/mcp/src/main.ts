@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { createMain } from "@topazlabs/shared";
+import { createMain } from "./lib/create-main.js";
 import { createServer } from "./server.js";
 
 createMain(createServer).catch((err) => {

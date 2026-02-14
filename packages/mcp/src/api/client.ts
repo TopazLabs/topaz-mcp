@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { validateReadPath } from "@topazlabs/shared";
+import { validateReadPath } from "../lib/path-security.js";
 import type {
   EnhanceRequest,
   SubmitResponse,

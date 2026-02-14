@@ -3,7 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import sharp from "sharp";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { loadImage } from "@topazlabs/shared";
+import { loadImage } from "../lib/fetch-url.js";
 import { TopazClient, readImageFile } from "../api/client.js";
 import type { EnhanceRequest, EnhanceModel } from "../api/types.js";
 import { autoSelectModel, ENHANCE_MODELS, FOUR_K_WIDTH } from "../api/models.js";
