@@ -7,7 +7,7 @@
   "author": "Topaz Labs <hello@topazlabs.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/topazlabs/topaz-mcp.git"
+    "url": "https://github.com/EricYangTL/topaz-mcp.git"
   },
   "workspaces": [
     "packages/*"

@@ -37,10 +37,13 @@
     "vite": "^6.1.0",
     "vite-plugin-singlefile": "^2.0.3"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/topazlabs/topaz-mcp.git",
+    "url": "https://github.com/EricYangTL/topaz-mcp.git",
     "directory": "packages/compare-image"
   },
-  "homepage": "https://github.com/topazlabs/topaz-mcp/tree/main/packages/compare-image#readme"
+  "homepage": "https://github.com/EricYangTL/topaz-mcp/tree/master/packages/compare-image#readme"
 }

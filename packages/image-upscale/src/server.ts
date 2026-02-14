@@ -127,5 +127,55 @@ export function createServer(): McpServer {
     },
   );
 
+  // --- Prompts ---
+
+  server.prompt(
+    "enhance-photo",
+    "Guided photo enhancement — analyzes the image and picks the best model and settings",
+    () => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: "Enhance this photo using the Topaz Labs API. Analyze the image to determine the best model and settings, then process it.",
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "restore-old",
+    "Restore an old or damaged photo with AI enhancement and face recovery",
+    () => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: "Restore this old or damaged photo. Use the Recovery V2 model with face enhancement enabled.",
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "upscale-art",
+    "Upscale digital artwork or illustrations while preserving artistic style",
+    () => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: "Upscale this digital artwork. Use the CGI model to preserve the artistic style.",
+          },
+        },
+      ],
+    }),
+  );
+
   return server;
 }
