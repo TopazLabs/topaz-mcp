@@ -64,11 +64,11 @@ export function createServer(): McpServer {
   // --- Tool: enhance ---
   server.tool(
     "enhance",
-    "Enhance an image using Topaz Labs AI. Upscales, sharpens, and improves quality. Accepts a local file path, URL, or base64 data URI.",
+    "Enhance an image using Topaz Labs AI. Upscales, sharpens, and improves quality. IMPORTANT: For images provided in the conversation, you MUST pass the image as a base64 data URI (data:image/jpeg;base64,...). File paths only work for files on the user's local disk.",
     {
       image: z
         .string()
-        .describe("Local file path, URL, or base64 data URI (data:image/jpeg;base64,...) to the image"),
+        .describe("The image to enhance. Use a base64 data URI (data:image/jpeg;base64,...) for images from the conversation. Use a file path or URL only when the user explicitly provides one."),
       size: z
         .object({
           width: z.number().int().min(1).max(32000).optional(),
@@ -111,10 +111,10 @@ export function createServer(): McpServer {
     {
       before: z
         .string()
-        .describe('Path, URL, or base64 data URI to the "before" image'),
+        .describe('The "before" image. Use a base64 data URI for images from the conversation, or a file path/URL when explicitly provided.'),
       after: z
         .string()
-        .describe('Path, URL, or base64 data URI to the "after" image'),
+        .describe('The "after" image. Use a base64 data URI for images from the conversation, or a file path/URL when explicitly provided.'),
       label_before: z
         .string()
         .optional()
