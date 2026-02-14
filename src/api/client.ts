@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { validateReadPath } from '@topazlabs/shared';
 import type {
   EnhanceRequest,
   DenoiseRequest,
@@ -157,7 +158,8 @@ function sleep(ms: number): Promise<void> {
 }
 
 export function readImageFile(filePath: string): { buffer: Buffer; filename: string } {
-  const buffer = fs.readFileSync(filePath);
-  const filename = path.basename(filePath);
+  const validatedPath = validateReadPath(filePath);
+  const buffer = fs.readFileSync(validatedPath);
+  const filename = path.basename(validatedPath);
   return { buffer, filename };
 }

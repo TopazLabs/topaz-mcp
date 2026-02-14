@@ -80,12 +80,14 @@ export function createServer(): McpServer {
 
         // Inject data into viewer HTML
         const viewerTemplate = getViewerHtml();
-        const dataScript = `<script>window.__COMPARE_DATA__=${JSON.stringify({
+        // Escape `<` as `\u003c` to prevent XSS via `</script>` injection
+        const safeJson = JSON.stringify({
           before: beforeSrc,
           after: afterSrc,
           labelBefore: label_before,
           labelAfter: label_after,
-        })};</script>`;
+        }).replace(/</g, "\\u003c");
+        const dataScript = `<script>window.__COMPARE_DATA__=${safeJson};</script>`;
 
         const html = viewerTemplate.replace(
           "</head>",

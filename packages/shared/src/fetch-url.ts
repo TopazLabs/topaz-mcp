@@ -127,7 +127,33 @@ export interface FetchUrlOptions {
 }
 
 /**
+ * Resolve DNS for a hostname and return a validated (non-private) IP address.
+ * Throws if the hostname resolves to a private/internal IP.
+ */
+async function resolveAndValidate(
+  hostname: string,
+): Promise<string | undefined> {
+  // Raw IPs don't need DNS resolution
+  if (net.isIP(hostname)) {
+    if (isPrivateIP(hostname)) {
+      throw new Error("URL points to private/internal network");
+    }
+    return undefined; // Caller should use hostname as-is
+  }
+
+  const results = await lookup(hostname, { all: true });
+  for (const { address } of results) {
+    if (isPrivateIP(address)) {
+      throw new Error("URL resolves to private/internal network address");
+    }
+  }
+  // Return the first valid address to pin the connection to
+  return results[0]?.address;
+}
+
+/**
  * Fetch a URL with SSRF protection, size limits, timeout, and redirect safety.
+ * Connects directly to the resolved IP to prevent DNS rebinding (TOCTOU) attacks.
  */
 export async function fetchUrl(
   url: string,
@@ -147,13 +173,38 @@ export async function fetchUrl(
   const parsed = new URL(url);
   const mod = parsed.protocol === "https:" ? https : http;
 
+  // Resolve DNS and pin the IP to prevent TOCTOU / DNS rebinding attacks
+  const resolvedIP = await resolveAndValidate(parsed.hostname);
+
+  // Build request options that connect to the pinned IP but preserve the
+  // original hostname for Host header and TLS SNI.
+  const port = parsed.port
+    ? Number(parsed.port)
+    : parsed.protocol === "https:"
+      ? 443
+      : 80;
+
+  const reqOptions: http.RequestOptions = {
+    method: "GET",
+    host: resolvedIP ?? parsed.hostname, // Connect to the pinned IP
+    port,
+    path: parsed.pathname + parsed.search,
+    headers: {
+      Host: parsed.host, // Include port if non-default
+    },
+    // For HTTPS: set servername for correct SNI
+    ...(parsed.protocol === "https:" && resolvedIP
+      ? { servername: parsed.hostname }
+      : {}),
+  };
+
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       req.destroy();
       reject(new Error(`Request timed out after ${timeoutMs}ms`));
     }, timeoutMs);
 
-    const req = mod.get(url, (res) => {
+    const req = mod.request(reqOptions, (res) => {
       // Redirect handling — re-validate the destination
       if (
         res.statusCode &&
@@ -163,7 +214,11 @@ export async function fetchUrl(
       ) {
         clearTimeout(timer);
         res.resume();
-        fetchUrl(res.headers.location, options, _redirectCount + 1).then(
+        const redirectUrl = new URL(
+          res.headers.location,
+          url,
+        ).toString();
+        fetchUrl(redirectUrl, options, _redirectCount + 1).then(
           resolve,
           reject,
         );
@@ -210,6 +265,8 @@ export async function fetchUrl(
       clearTimeout(timer);
       reject(err);
     });
+
+    req.end();
   });
 }
 

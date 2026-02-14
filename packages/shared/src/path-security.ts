@@ -58,6 +58,60 @@ function resolveReal(p: string): string {
   }
 }
 
+/**
+ * Resolve a path safely, handling the case where the file doesn't exist yet.
+ * For non-existent files, resolves the parent directory (which must exist)
+ * and joins the filename, so symlinks in parent dirs are caught.
+ */
+function resolveRealSafe(p: string): string {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    // File doesn't exist — resolve the parent directory instead
+    const parentDir = path.dirname(p);
+    try {
+      const realParent = fs.realpathSync(parentDir);
+      return path.join(realParent, path.basename(p));
+    } catch {
+      // Parent doesn't exist either — reject by returning the unresolved
+      // path; the allowed-dir check below will handle it
+      return p;
+    }
+  }
+}
+
+/**
+ * Walk every component of a path checking for symlinks that escape allowed dirs.
+ * Returns true if any symlink component resolves outside allowed directories.
+ */
+function hasSymlinkEscape(filePath: string): boolean {
+  const allowed = getAllowedDirs();
+  const parts = filePath.split(path.sep);
+  let current = parts[0] === "" ? path.sep : parts[0];
+
+  for (let i = parts[0] === "" ? 1 : 1; i < parts.length; i++) {
+    current = path.join(current, parts[i]);
+    try {
+      const stat = fs.lstatSync(current);
+      if (stat.isSymbolicLink()) {
+        const target = fs.realpathSync(current);
+        if (
+          !allowed.some(
+            (dir) => target === dir || target.startsWith(dir + path.sep),
+          )
+        ) {
+          return true;
+        }
+      }
+    } catch {
+      // Component doesn't exist yet — stop walking (OK for write paths,
+      // the parent-resolution check handles the rest)
+      break;
+    }
+  }
+  return false;
+}
+
 function getAllowedDirs(): string[] {
   const tmpDir = path.resolve(os.tmpdir());
   const tmpDirReal = resolveReal(tmpDir);
@@ -109,17 +163,11 @@ function isWithinAllowedDirs(realPath: string): boolean {
   );
 }
 
-function validatePath(inputPath: string): string {
+function validatePathForRead(inputPath: string): string {
   const resolved = path.resolve(inputPath);
 
-  // Resolve symlinks for the actual check
-  let realPath: string;
-  try {
-    realPath = fs.realpathSync(resolved);
-  } catch {
-    // File doesn't exist yet — check the resolved path directly
-    realPath = resolved;
-  }
+  // Resolve symlinks — file must exist for reads
+  const realPath = resolveRealSafe(resolved);
 
   // Block sensitive paths
   if (isSensitivePath(realPath)) {
@@ -129,6 +177,39 @@ function validatePath(inputPath: string): string {
   // Check allowed directories
   if (!isWithinAllowedDirs(realPath)) {
     throw new Error("Access denied: path is outside allowed directories");
+  }
+
+  // Walk path components to catch symlink escapes
+  if (hasSymlinkEscape(resolved)) {
+    throw new Error(
+      "Access denied: path contains a symlink that escapes allowed directories",
+    );
+  }
+
+  return resolved;
+}
+
+function validatePathForWrite(inputPath: string): string {
+  const resolved = path.resolve(inputPath);
+
+  // For writes, resolve via parent directory so symlinked parents are caught
+  const realPath = resolveRealSafe(resolved);
+
+  // Block sensitive paths
+  if (isSensitivePath(realPath)) {
+    throw new Error("Access denied: path is in a restricted location");
+  }
+
+  // Check allowed directories using the real (symlink-resolved) path
+  if (!isWithinAllowedDirs(realPath)) {
+    throw new Error("Access denied: path is outside allowed directories");
+  }
+
+  // Walk path components to catch symlink escapes
+  if (hasSymlinkEscape(resolved)) {
+    throw new Error(
+      "Access denied: path contains a symlink that escapes allowed directories",
+    );
   }
 
   return resolved;
@@ -147,7 +228,7 @@ export function configurePathSecurity(options: PathSecurityConfig): void {
  * Throws if the path is outside allowed directories or in a sensitive location.
  */
 export function validateReadPath(inputPath: string): string {
-  return validatePath(inputPath);
+  return validatePathForRead(inputPath);
 }
 
 /**
@@ -155,5 +236,5 @@ export function validateReadPath(inputPath: string): string {
  * Throws if the path is outside allowed directories or in a sensitive location.
  */
 export function validateWritePath(inputPath: string): string {
-  return validatePath(inputPath);
+  return validatePathForWrite(inputPath);
 }
