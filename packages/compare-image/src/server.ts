@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
-import { validateReadPath, toolError } from "@topaz/shared";
+import { validateReadPath, toolError } from "@topazlabs/shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -48,7 +48,7 @@ function resolveImage(input: string): string {
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/compare-image",
+    name: "@topazlabs/compare-image",
     version: "0.1.0",
   });
 

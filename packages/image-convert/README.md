@@ -1,4 +1,4 @@
-# @topaz/image-convert
+# @topazlabs/image-convert
 
 Image format conversion MCP server. No API key required.
 
@@ -12,7 +12,7 @@ Image format conversion MCP server. No API key required.
 ## Install & Run
 
 ```bash
-npx @topaz/image-convert
+npx @topazlabs/image-convert
 ```
 
 ## MCP Configuration
@@ -22,7 +22,7 @@ npx @topaz/image-convert
   "mcpServers": {
     "image-convert": {
       "command": "npx",
-      "args": ["@topaz/image-convert"]
+      "args": ["@topazlabs/image-convert"]
     }
   }
 }
@@ -56,10 +56,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/image-convert --http
+npx @topazlabs/image-convert --http
 
 # Custom port
-PORT=8080 npx @topaz/image-convert --http
+PORT=8080 npx @topazlabs/image-convert --http
 ```
 
 The server exposes:

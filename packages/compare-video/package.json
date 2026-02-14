@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/compare-video",
+  "name": "@topazlabs/compare-video",
   "version": "0.1.0",
   "description": "Before/after video comparison with frame extraction and metadata — free MCP server",
   "type": "module",
@@ -27,7 +27,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@topaz/shared": "*",
+    "@topazlabs/shared": "*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

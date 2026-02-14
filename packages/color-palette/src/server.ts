@@ -5,7 +5,7 @@ import {
   loadImage,
   validateReadPath,
   toolError,
-} from "@topaz/shared";
+} from "@topazlabs/shared";
 
 // Simple color name mapping
 function getColorName(r: number, g: number, b: number): string {
@@ -187,7 +187,7 @@ async function loadValidatedImage(source: string): Promise<Buffer> {
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/color-palette",
+    name: "@topazlabs/color-palette",
     version: "0.1.0",
   });
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateReadPath, toolError } from "@topaz/shared";
+import { validateReadPath, toolError } from "@topazlabs/shared";
 import { handleUpscale } from "./tools/upscale.js";
 import { handleDenoise } from "./tools/denoise.js";
 import { handleSharpen } from "./tools/sharpen.js";
@@ -22,7 +22,7 @@ function getConfigHtml(): string {
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/image-upscale",
+    name: "@topazlabs/image-upscale",
     version: "0.1.0",
   });
 

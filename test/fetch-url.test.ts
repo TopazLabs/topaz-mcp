@@ -140,10 +140,10 @@ describe('fetchUrl', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Source verification: packages use shared fetchUrl / loadImage from @topaz/shared
+// Source verification: packages use shared fetchUrl / loadImage from @topazlabs/shared
 // ---------------------------------------------------------------------------
 
-describe('packages use @topaz/shared for URL fetching', () => {
+describe('packages use @topazlabs/shared for URL fetching', () => {
   const packagesUsingFetch = [
     'image-diff',
     'image-convert',
@@ -159,8 +159,8 @@ describe('packages use @topaz/shared for URL fetching', () => {
         'utf-8',
       );
 
-      it('imports fetchUrl or loadImage from @topaz/shared', () => {
-        expect(source).toMatch(/@topaz\/shared/);
+      it('imports fetchUrl or loadImage from @topazlabs/shared', () => {
+        expect(source).toMatch(/@topazlabs\/shared/);
         expect(source).toMatch(/fetchUrl|loadImage/);
       });
 

@@ -5,11 +5,11 @@ import { VIDEO_MODELS, getDefaultModel } from "./api/models.js";
 import type { VideoEnhanceRequest } from "./api/types.js";
 import * as path from "node:path";
 import * as os from "node:os";
-import { validateReadPath, toolError } from "@topaz/shared";
+import { validateReadPath, toolError } from "@topazlabs/shared";
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/video-upscale",
+    name: "@topazlabs/video-upscale",
     version: "0.1.0",
   });
 

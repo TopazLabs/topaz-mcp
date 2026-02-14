@@ -1,9 +1,9 @@
 # Decision Log
 
-## 2026-02-11: @topaz/image-upscale package created
+## 2026-02-11: @topazlabs/image-upscale package created
 
 ### Structure
-- Followed same conventions as `@topaz/compare-image` (standalone package in `packages/`)
+- Followed same conventions as `@topazlabs/compare-image` (standalone package in `packages/`)
 - Used zod v4 (matching SDK dependency) — passed inline schema objects to `server.tool()` instead of `.shape` access which changed in v4
 - Tool handlers are plain async functions with typed interfaces (no zod schemas in handlers)
 
@@ -22,7 +22,7 @@
 - Validation done at MCP SDK level via zod schemas in `server.tool()` call
 - Additional `image || url` check done in handler since `.refine()` isn't supported in tool schema params
 
-## 2026-02-11: @topaz/image-diff and @topaz/color-palette
+## 2026-02-11: @topazlabs/image-diff and @topazlabs/color-palette
 
 **Decision:** Built two new free MCP utility servers.
 
@@ -39,7 +39,7 @@
 - Contrast-based text color suggestion using WCAG relative luminance formula
 - HSL only included in output when format=hsl to keep default output clean
 
-## 2026-02-11: @topaz/compare-video and @topaz/video-upscale
+## 2026-02-11: @topazlabs/compare-video and @topazlabs/video-upscale
 
 ### compare-video
 - **No MCP App viewer** — video in iframes is complex; v1 extracts frames via ffmpeg instead

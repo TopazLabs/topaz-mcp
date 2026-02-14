@@ -1,4 +1,4 @@
-# @topaz/image-upscale
+# @topazlabs/image-upscale
 
 Enhance and upscale images using Topaz Labs' world-class AI models. Supports upscaling, denoising, sharpening, face enhancement, and creative AI generation — all from your AI assistant.
 
@@ -7,7 +7,7 @@ Enhance and upscale images using Topaz Labs' world-class AI models. Supports ups
 ## Install
 
 ```bash
-npx @topaz/image-upscale
+npx @topazlabs/image-upscale
 ```
 
 Requires a Topaz API key. Set the `TOPAZ_API_KEY` environment variable:
@@ -25,7 +25,7 @@ Get your API key at [developer.topazlabs.com](https://developer.topazlabs.com/).
   "mcpServers": {
     "topaz-image-upscale": {
       "command": "npx",
-      "args": ["-y", "@topaz/image-upscale"],
+      "args": ["-y", "@topazlabs/image-upscale"],
       "env": {
         "TOPAZ_API_KEY": "your_api_key_here"
       }
@@ -93,10 +93,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-TOPAZ_API_KEY=your_key npx @topaz/image-upscale --http
+TOPAZ_API_KEY=your_key npx @topazlabs/image-upscale --http
 
 # Custom port
-TOPAZ_API_KEY=your_key PORT=8080 npx @topaz/image-upscale --http
+TOPAZ_API_KEY=your_key PORT=8080 npx @topazlabs/image-upscale --http
 ```
 
 The server exposes:

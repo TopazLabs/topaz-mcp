@@ -8,14 +8,14 @@ import {
   validateReadPath,
   validateWritePath,
   toolError,
-} from "@topaz/shared";
+} from "@topazlabs/shared";
 
 const FORMATS = ["jpeg", "png", "webp", "tiff", "avif"] as const;
 type OutputFormat = (typeof FORMATS)[number];
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/image-convert",
+    name: "@topazlabs/image-convert",
     version: "0.1.0",
   });
 

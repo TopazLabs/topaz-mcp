@@ -8,7 +8,7 @@ import {
   validateReadPath,
   validateWritePath,
   toolError,
-} from "@topaz/shared";
+} from "@topazlabs/shared";
 
 async function loadValidatedImage(source: string): Promise<Buffer> {
   if (source.startsWith("http://") || source.startsWith("https://")) {
@@ -20,7 +20,7 @@ async function loadValidatedImage(source: string): Promise<Buffer> {
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/image-diff",
+    name: "@topazlabs/image-diff",
     version: "0.1.0",
   });
 

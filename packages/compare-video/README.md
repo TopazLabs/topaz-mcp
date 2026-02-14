@@ -1,4 +1,4 @@
-# @topaz/compare-video
+# @topazlabs/compare-video
 
 Before/after video comparison MCP server. Free — no API key required.
 
@@ -33,7 +33,7 @@ Compares two videos by extracting a representative frame from each (at the 1-sec
   "mcpServers": {
     "topaz-compare-video": {
       "command": "npx",
-      "args": ["-y", "@topaz/compare-video"]
+      "args": ["-y", "@topazlabs/compare-video"]
     }
   }
 }
@@ -45,10 +45,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/compare-video --http
+npx @topazlabs/compare-video --http
 
 # Custom port
-PORT=8080 npx @topaz/compare-video --http
+PORT=8080 npx @topazlabs/compare-video --http
 ```
 
 The server exposes:

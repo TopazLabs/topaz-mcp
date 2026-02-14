@@ -8,7 +8,7 @@ import {
   validateReadPath,
   validateWritePath,
   toolError,
-} from "@topaz/shared";
+} from "@topazlabs/shared";
 
 const PRESETS: Record<string, { width: number; height: number }> = {
   "instagram-square": { width: 1080, height: 1080 },
@@ -37,7 +37,7 @@ const FIT_OPTIONS = [
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/image-resize",
+    name: "@topazlabs/image-resize",
     version: "0.1.0",
   });
 

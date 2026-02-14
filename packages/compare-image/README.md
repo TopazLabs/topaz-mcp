@@ -1,4 +1,4 @@
-# @topaz/compare-image
+# @topazlabs/compare-image
 
 Beautiful before/after image comparison viewer — a free MCP server with an interactive slider, zoom, and pan.
 
@@ -7,7 +7,7 @@ Beautiful before/after image comparison viewer — a free MCP server with an int
 ## Install
 
 ```bash
-npx @topaz/compare-image
+npx @topazlabs/compare-image
 ```
 
 ## Claude Desktop Config
@@ -19,7 +19,7 @@ Add to your `claude_desktop_config.json`:
   "mcpServers": {
     "compare-image": {
       "command": "npx",
-      "args": ["-y", "@topaz/compare-image"]
+      "args": ["-y", "@topazlabs/compare-image"]
     }
   }
 }
@@ -55,10 +55,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/compare-image --http
+npx @topazlabs/compare-image --http
 
 # Custom port
-PORT=8080 npx @topaz/compare-image --http
+PORT=8080 npx @topazlabs/compare-image --http
 ```
 
 The server exposes:

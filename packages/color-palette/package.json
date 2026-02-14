@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/color-palette",
+  "name": "@topazlabs/color-palette",
   "version": "0.1.0",
   "description": "Extract dominant colors and generate palettes — free MCP server",
   "type": "module",
@@ -26,7 +26,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.11.0",
-    "@topaz/shared": "*",
+    "@topazlabs/shared": "*",
     "sharp": "^0.33.0",
     "zod": "^3.25.76"
   },

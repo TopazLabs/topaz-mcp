@@ -1,4 +1,4 @@
-# @topaz/image-diff
+# @topazlabs/image-diff
 
 Pixel-level image comparison MCP server. Free, no API key required.
 
@@ -32,7 +32,7 @@ Compares two images pixel-by-pixel and generates a visual diff overlay.
   "mcpServers": {
     "image-diff": {
       "command": "npx",
-      "args": ["-y", "@topaz/image-diff"]
+      "args": ["-y", "@topazlabs/image-diff"]
     }
   }
 }
@@ -44,10 +44,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/image-diff --http
+npx @topazlabs/image-diff --http
 
 # Custom port
-PORT=8080 npx @topaz/image-diff --http
+PORT=8080 npx @topazlabs/image-diff --http
 ```
 
 The server exposes:

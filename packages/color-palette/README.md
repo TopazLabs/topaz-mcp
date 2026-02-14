@@ -1,4 +1,4 @@
-# @topaz/color-palette
+# @topazlabs/color-palette
 
 Extract dominant colors and generate palettes from images. Free, no API key required.
 
@@ -32,7 +32,7 @@ Analyzes an image and extracts its dominant colors using k-means clustering.
   "mcpServers": {
     "color-palette": {
       "command": "npx",
-      "args": ["-y", "@topaz/color-palette"]
+      "args": ["-y", "@topazlabs/color-palette"]
     }
   }
 }
@@ -44,10 +44,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/color-palette --http
+npx @topazlabs/color-palette --http
 
 # Custom port
-PORT=8080 npx @topaz/color-palette --http
+PORT=8080 npx @topazlabs/color-palette --http
 ```
 
 The server exposes:

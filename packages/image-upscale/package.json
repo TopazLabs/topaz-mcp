@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/image-upscale",
+  "name": "@topazlabs/image-upscale",
   "version": "0.1.0",
   "description": "AI image enhancement and upscaling via Topaz Labs API — paid MCP server",
   "type": "module",
@@ -29,7 +29,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@topaz/shared": "*",
+    "@topazlabs/shared": "*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

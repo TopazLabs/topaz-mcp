@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/compare-image",
+  "name": "@topazlabs/compare-image",
   "version": "0.1.0",
   "description": "Before/after image comparison viewer — free MCP server with interactive slider UI",
   "type": "module",
@@ -30,7 +30,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@topaz/shared": "*"
+    "@topazlabs/shared": "*"
   },
   "devDependencies": {
     "@types/node": "^25.2.3",

@@ -1,4 +1,4 @@
-# @topaz/image-info
+# @topazlabs/image-info
 
 Deep image metadata analysis MCP server. No API key required.
 
@@ -12,13 +12,13 @@ Deep image metadata analysis MCP server. No API key required.
 ## Install & Run
 
 ```bash
-npx @topaz/image-info
+npx @topazlabs/image-info
 ```
 
 Or install globally:
 
 ```bash
-npm install -g @topaz/image-info
+npm install -g @topazlabs/image-info
 topaz-image-info
 ```
 
@@ -29,7 +29,7 @@ topaz-image-info
   "mcpServers": {
     "image-info": {
       "command": "npx",
-      "args": ["@topaz/image-info"]
+      "args": ["@topazlabs/image-info"]
     }
   }
 }
@@ -60,10 +60,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/image-info --http
+npx @topazlabs/image-info --http
 
 # Custom port
-PORT=8080 npx @topaz/image-info --http
+PORT=8080 npx @topazlabs/image-info --http
 ```
 
 The server exposes:

@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/shared",
+  "name": "@topazlabs/shared",
   "version": "0.1.0",
   "description": "Shared utilities for Topaz MCP server packages — security, HTTP transport, URL fetching",
   "type": "module",

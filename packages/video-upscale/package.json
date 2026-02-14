@@ -1,5 +1,5 @@
 {
-  "name": "@topaz/video-upscale",
+  "name": "@topazlabs/video-upscale",
   "version": "0.1.0",
   "description": "AI video enhancement and upscaling via Topaz Labs Video API — paid MCP server",
   "type": "module",
@@ -28,7 +28,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@topaz/shared": "*",
+    "@topazlabs/shared": "*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

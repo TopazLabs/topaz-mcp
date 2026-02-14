@@ -1,4 +1,4 @@
-# @topaz/image-resize
+# @topazlabs/image-resize
 
 Smart image resize with social media presets. MCP server, no API key required.
 
@@ -29,7 +29,7 @@ Smart image resize with social media presets. MCP server, no API key required.
 ## Install & Run
 
 ```bash
-npx @topaz/image-resize
+npx @topazlabs/image-resize
 ```
 
 ## MCP Configuration
@@ -39,7 +39,7 @@ npx @topaz/image-resize
   "mcpServers": {
     "image-resize": {
       "command": "npx",
-      "args": ["@topaz/image-resize"]
+      "args": ["@topazlabs/image-resize"]
     }
   }
 }
@@ -74,10 +74,10 @@ Run as a Streamable HTTP server for remote or browser-based MCP clients:
 
 ```bash
 # Start HTTP server on port 3001 (default)
-npx @topaz/image-resize --http
+npx @topazlabs/image-resize --http
 
 # Custom port
-PORT=8080 npx @topaz/image-resize --http
+PORT=8080 npx @topazlabs/image-resize --http
 ```
 
 The server exposes:

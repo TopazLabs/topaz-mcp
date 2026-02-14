@@ -6,7 +6,7 @@ import {
   fetchUrl,
   validateReadPath,
   toolError,
-} from "@topaz/shared";
+} from "@topazlabs/shared";
 
 async function getBuffer(
   image?: string,
@@ -50,7 +50,7 @@ function estimateQuality(
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/image-info",
+    name: "@topazlabs/image-info",
     version: "0.1.0",
   });
 

@@ -5,7 +5,7 @@ import { existsSync, statSync, readFileSync, mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { validateReadPath, validateUrl, toolError } from "@topaz/shared";
+import { validateReadPath, validateUrl, toolError } from "@topazlabs/shared";
 
 interface VideoMeta {
   width: number;
@@ -120,7 +120,7 @@ function createSideBySide(
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: "@topaz/compare-video",
+    name: "@topazlabs/compare-video",
     version: "0.1.0",
   });
 
