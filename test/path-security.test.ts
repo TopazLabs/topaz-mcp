@@ -15,7 +15,6 @@ describe("path-security", () => {
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "topaz-sec-test-"));
     process.chdir(tmpDir);
-    // Reset to stdio mode (default: CWD + temp allowed)
     configurePathSecurity({ mode: "stdio" });
   });
 
@@ -25,9 +24,9 @@ describe("path-security", () => {
   });
 
   // -----------------------------------------------------------------------
-  // validateReadPath
+  // validateReadPath — stdio mode (permissive: block sensitive dirs only)
   // -----------------------------------------------------------------------
-  describe("validateReadPath", () => {
+  describe("validateReadPath (stdio mode)", () => {
     it("allows reading files within CWD", () => {
       const filePath = path.join(tmpDir, "test.txt");
       fs.writeFileSync(filePath, "hello");
@@ -46,43 +45,69 @@ describe("path-security", () => {
       }
     });
 
+    it("allows reading files anywhere (not sensitive)", () => {
+      // In stdio mode, the user is local — reads should work from any non-sensitive path.
+      // We use the homedir as a stand-in for "arbitrary path".
+      const home = os.homedir();
+      // Just verify it doesn't throw for the homedir itself
+      const result = validateReadPath(home);
+      expect(result).toBeTruthy();
+    });
+
     it("blocks access to /etc", () => {
       expect(() => validateReadPath("/etc/passwd")).toThrow(
-        /restricted location|outside allowed/,
+        /restricted location/,
       );
     });
 
     it("blocks access to ~/.ssh", () => {
       const sshPath = path.join(os.homedir(), ".ssh", "id_rsa");
       expect(() => validateReadPath(sshPath)).toThrow(
-        /restricted location|outside allowed/,
+        /restricted location/,
       );
     });
 
     it("blocks access to ~/.aws", () => {
       const awsPath = path.join(os.homedir(), ".aws", "credentials");
       expect(() => validateReadPath(awsPath)).toThrow(
-        /restricted location|outside allowed/,
+        /restricted location/,
       );
     });
 
-    it("blocks path traversal via ../", () => {
-      // Try to escape CWD via traversal
-      const escapePath = path.join(tmpDir, "..", "..", "etc", "passwd");
-      expect(() => validateReadPath(escapePath)).toThrow(
-        /restricted location|outside allowed/,
-      );
-    });
-
-    it("blocks absolute paths outside allowed directories", () => {
-      expect(() => validateReadPath("/opt/secret/data.txt")).toThrow(
-        /outside allowed/,
+    it("blocks path traversal into sensitive dirs", () => {
+      // Traverse all the way up to root, then into /etc
+      expect(() => validateReadPath("/../../../../../../../etc/passwd")).toThrow(
+        /restricted location/,
       );
     });
   });
 
   // -----------------------------------------------------------------------
-  // validateWritePath
+  // validateReadPath — HTTP mode (strict: temp only)
+  // -----------------------------------------------------------------------
+  describe("validateReadPath (http mode)", () => {
+    it("blocks paths outside temp in http mode", () => {
+      configurePathSecurity({ mode: "http" });
+      expect(() => validateReadPath("/opt/secret/data.txt")).toThrow(
+        /outside allowed/,
+      );
+    });
+
+    it("allows temp dir access in http mode", () => {
+      configurePathSecurity({ mode: "http" });
+      const filePath = path.join(os.tmpdir(), `topaz-http-test-${Date.now()}.txt`);
+      fs.writeFileSync(filePath, "hello");
+      try {
+        const result = validateReadPath(filePath);
+        expect(result).toBeTruthy();
+      } finally {
+        fs.unlinkSync(filePath);
+      }
+    });
+  });
+
+  // -----------------------------------------------------------------------
+  // validateWritePath (always strict: CWD + temp + allowed dirs)
   // -----------------------------------------------------------------------
   describe("validateWritePath", () => {
     it("allows writing files within CWD", () => {
@@ -116,23 +141,29 @@ describe("path-security", () => {
         /restricted location|outside allowed/,
       );
     });
+
+    it("blocks writing outside allowed dirs", () => {
+      expect(() => validateWritePath("/opt/secret/output.txt")).toThrow(
+        /outside allowed/,
+      );
+    });
   });
 
   // -----------------------------------------------------------------------
-  // Symlink escape detection
+  // Symlink escape detection (reads in stdio mode are permissive, but
+  // sensitive paths are still blocked even through symlinks)
   // -----------------------------------------------------------------------
   describe("symlink escape", () => {
-    it("blocks symlinks pointing outside allowed dirs", () => {
+    it("blocks symlinks into sensitive dirs even in stdio mode", () => {
       const linkPath = path.join(tmpDir, "evil-link");
       try {
         fs.symlinkSync("/etc", linkPath);
       } catch {
-        // symlink creation may fail in some envs
         return;
       }
       const targetFile = path.join(linkPath, "passwd");
       expect(() => validateReadPath(targetFile)).toThrow(
-        /symlink|restricted|outside allowed/,
+        /restricted location/,
       );
     });
 
@@ -143,41 +174,13 @@ describe("path-security", () => {
       fs.symlinkSync(subDir, linkPath);
       const filePath = path.join(subDir, "ok.txt");
       fs.writeFileSync(filePath, "fine");
-      // Reading through the symlink should work since target is within CWD
       const result = validateReadPath(path.join(linkPath, "ok.txt"));
       expect(result).toBeTruthy();
     });
   });
 
   // -----------------------------------------------------------------------
-  // HTTP mode restrictions
-  // -----------------------------------------------------------------------
-  describe("http mode", () => {
-    it("blocks CWD access in http mode when CWD is outside temp", () => {
-      // tmpDir is inside /tmp which is always allowed in http mode,
-      // so we test with a path that is clearly outside temp and CWD.
-      configurePathSecurity({ mode: "http" });
-      // /opt/secret doesn't exist but validateReadPath should still reject it
-      expect(() => validateReadPath("/opt/secret/data.txt")).toThrow(
-        /outside allowed/,
-      );
-    });
-
-    it("allows temp dir access in http mode", () => {
-      configurePathSecurity({ mode: "http" });
-      const filePath = path.join(os.tmpdir(), `topaz-http-test-${Date.now()}.txt`);
-      fs.writeFileSync(filePath, "hello");
-      try {
-        const result = validateReadPath(filePath);
-        expect(result).toBeTruthy();
-      } finally {
-        fs.unlinkSync(filePath);
-      }
-    });
-  });
-
-  // -----------------------------------------------------------------------
-  // TOPAZ_ALLOWED_DIRS
+  // TOPAZ_ALLOWED_DIRS (affects writes in stdio mode)
   // -----------------------------------------------------------------------
   describe("TOPAZ_ALLOWED_DIRS", () => {
     const originalEnv = process.env.TOPAZ_ALLOWED_DIRS;
@@ -190,14 +193,13 @@ describe("path-security", () => {
       }
     });
 
-    it("allows access to directories specified in TOPAZ_ALLOWED_DIRS", () => {
+    it("allows writes to directories specified in TOPAZ_ALLOWED_DIRS", () => {
       const extraDir = fs.mkdtempSync(path.join(os.tmpdir(), "topaz-extra-"));
       const filePath = path.join(extraDir, "allowed.txt");
-      fs.writeFileSync(filePath, "hello");
       process.env.TOPAZ_ALLOWED_DIRS = extraDir;
       configurePathSecurity({ mode: "stdio" });
       try {
-        const result = validateReadPath(filePath);
+        const result = validateWritePath(filePath);
         expect(result).toBeTruthy();
       } finally {
         fs.rmSync(extraDir, { recursive: true, force: true });

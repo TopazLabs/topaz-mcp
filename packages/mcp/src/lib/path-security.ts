@@ -1,10 +1,11 @@
 /**
  * Path security — validates file paths against allowed directories.
  *
- * - stdio mode: CWD + temp + TOPAZ_ALLOWED_DIRS
+ * - stdio mode (reads): any path except sensitive dirs (local user has full access)
+ * - stdio mode (writes): CWD + temp + TOPAZ_ALLOWED_DIRS
  * - http mode: temp only (no filesystem access)
  * - Always blocks sensitive paths (/etc, ~/.ssh, etc.)
- * - Blocks symlinks that escape allowed directories
+ * - Blocks symlinks that escape allowed directories (writes only)
  */
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -22,11 +23,13 @@ let config: PathSecurityConfig = { mode: "stdio" };
 /** Sensitive directory prefixes that should never be accessed */
 const SENSITIVE_PREFIXES = [
   "/etc/",
+  "/private/etc/",
   "/root/",
   "/proc/",
   "/sys/",
   "/dev/",
   "/var/run/",
+  "/private/var/run/",
 ];
 
 function getSensitivePrefixes(): string[] {
@@ -176,12 +179,19 @@ function validatePathForRead(inputPath: string): string {
   // Resolve symlinks — file must exist for reads
   const realPath = resolveRealSafe(resolved);
 
-  // Block sensitive paths
-  if (isSensitivePath(realPath)) {
+  // Block sensitive paths (check both resolved and real paths —
+  // on macOS, /etc → /private/etc so we need to catch both forms)
+  if (isSensitivePath(resolved) || isSensitivePath(realPath)) {
     throw new Error("Access denied: path is in a restricted location");
   }
 
-  // Check allowed directories
+  // In stdio mode, allow reads from anywhere except sensitive dirs.
+  // The user is running locally and should be able to read their own files.
+  if (config.mode === "stdio") {
+    return resolved;
+  }
+
+  // HTTP mode: restrict to allowed directories only
   if (!isWithinAllowedDirs(realPath)) {
     throw new Error("Access denied: path is outside allowed directories");
   }
@@ -202,8 +212,9 @@ function validatePathForWrite(inputPath: string): string {
   // For writes, resolve via parent directory so symlinked parents are caught
   const realPath = resolveRealSafe(resolved);
 
-  // Block sensitive paths
-  if (isSensitivePath(realPath)) {
+  // Block sensitive paths (check both resolved and real paths —
+  // on macOS, /etc → /private/etc so we need to catch both forms)
+  if (isSensitivePath(resolved) || isSensitivePath(realPath)) {
     throw new Error("Access denied: path is in a restricted location");
   }
 

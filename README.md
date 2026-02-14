@@ -17,7 +17,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
-    "topaz": {
+    "Topaz Labs": {
       "command": "npx",
       "args": ["-y", "@topazlabs/mcp"],
       "env": {
