@@ -113,8 +113,10 @@ export async function startHttpServer(
   }, SESSION_CLEANUP_INTERVAL_MS);
 
   function getClientIp(req: IncomingMessage): string {
-    const forwarded = req.headers["x-forwarded-for"];
-    if (typeof forwarded === "string") return forwarded.split(",")[0].trim();
+    if (process.env.TOPAZ_TRUST_PROXY) {
+      const forwarded = req.headers["x-forwarded-for"];
+      if (typeof forwarded === "string") return forwarded.split(",")[0].trim();
+    }
     return req.socket.remoteAddress ?? "unknown";
   }
 

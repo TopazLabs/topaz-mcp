@@ -1,8 +1,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { validateReadPath, loadImage } from "@topazlabs/shared";
+
+/** Maximum image size in bytes before we resize for the comparison viewer */
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -12,9 +16,7 @@ function getViewerHtml(): string {
     // Fallback to dist/apps path
     const distPath = join(__dirname, "apps", "viewer.html");
     if (!existsSync(distPath)) {
-      throw new Error(
-        `Viewer HTML not found at ${appPath} or ${distPath}. Run 'npm run build:app' first.`,
-      );
+      return "<html><body>Viewer not built. Run npm run build:app</body></html>";
     }
     return readFileSync(distPath, "utf-8");
   }
@@ -39,21 +41,55 @@ function mimeForExt(ext: string): string {
   return map[ext.toLowerCase()] ?? "image/png";
 }
 
-async function resolveImage(input: string): Promise<string> {
-  if (isUrl(input)) {
-    // For URLs, fetch and convert to base64 data URI
-    const buffer = await loadImage(input);
-    // Guess mime from URL extension, fallback to png
-    const ext = extname(new URL(input).pathname);
-    const mime = mimeForExt(ext);
-    return `data:${mime};base64,${buffer.toString("base64")}`;
+/**
+ * Ensure a buffer is within the size limit. If it exceeds MAX_IMAGE_BYTES,
+ * progressively resize it down until it fits, outputting as JPEG for
+ * efficient compression.
+ */
+async function enforceImageSizeLimit(buf: Buffer): Promise<{ buffer: Buffer; mime: string }> {
+  if (buf.length <= MAX_IMAGE_BYTES) {
+    return { buffer: buf, mime: "" }; // mime="" signals: use the original mime
   }
-  // Local file
-  const absPath = validateReadPath(input);
-  const buf = readFileSync(absPath);
-  const ext = extname(absPath);
-  const mime = mimeForExt(ext);
-  return `data:${mime};base64,${buf.toString("base64")}`;
+
+  // Resize down iteratively — halve the dimensions each step
+  let img = sharp(buf);
+  const meta = await img.metadata();
+  let width = meta.width ?? 4000;
+  let height = meta.height ?? 4000;
+
+  // Start by trying a JPEG conversion at current size
+  let result = await img.jpeg({ quality: 85 }).toBuffer();
+  if (result.length <= MAX_IMAGE_BYTES) {
+    return { buffer: result, mime: "image/jpeg" };
+  }
+
+  // Progressively halve until it fits (max 4 iterations = 1/16th size)
+  for (let i = 0; i < 4 && result.length > MAX_IMAGE_BYTES; i++) {
+    width = Math.round(width / 2);
+    height = Math.round(height / 2);
+    img = sharp(buf).resize(width, height, { fit: "inside" });
+    result = await img.jpeg({ quality: 80 }).toBuffer();
+  }
+
+  return { buffer: result, mime: "image/jpeg" };
+}
+
+async function resolveImage(input: string): Promise<string> {
+  let buf: Buffer;
+  let ext: string;
+
+  if (isUrl(input)) {
+    buf = await loadImage(input);
+    ext = extname(new URL(input).pathname);
+  } else {
+    const absPath = validateReadPath(input);
+    buf = readFileSync(absPath);
+    ext = extname(absPath);
+  }
+
+  const { buffer, mime: overrideMime } = await enforceImageSizeLimit(buf);
+  const mime = overrideMime || mimeForExt(ext);
+  return `data:${mime};base64,${buffer.toString("base64")}`;
 }
 
 export interface CompareInput {
@@ -102,7 +138,7 @@ export async function handleCompare(
         {
           type: "resource" as const,
           resource: {
-            uri: "app://topaz/viewer",
+            uri: "ui://topaz/viewer",
             mimeType: "text/html",
             text: html,
           },

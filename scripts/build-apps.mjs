@@ -5,10 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..', 'src/apps');
+const root = path.resolve(__dirname, '..', 'packages/mcp/src/apps');
 const outDir = path.resolve(__dirname, '..', 'dist/apps');
 
-const apps = ['viewer.html', 'config.html'];
+const apps = ['viewer.html'];
 
 for (const app of apps) {
   console.log(`Building ${app}...`);
