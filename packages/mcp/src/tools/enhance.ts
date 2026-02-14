@@ -73,6 +73,7 @@ export async function handleEnhance(
   // Load image data to get dimensions
   let imageBuffer: Buffer;
   let imageFilename: string;
+  let inputDir: string | undefined;
 
   if (isUrl) {
     imageBuffer = await loadImage(input.image);
@@ -81,6 +82,7 @@ export async function handleEnhance(
     const result = readImageFile(input.image);
     imageBuffer = result.buffer;
     imageFilename = result.filename;
+    inputDir = path.dirname(result.resolvedPath);
   }
 
   // Get dimensions using sharp
@@ -141,8 +143,8 @@ export async function handleEnhance(
     const { process_id } = await client.enhance(req);
     const status = await client.pollUntilComplete(process_id);
 
-    // Download result
-    const outputDir = path.join(os.tmpdir(), "topaz-mcp");
+    // Download result — save next to input file, or temp dir for URLs
+    const outputDir = inputDir ?? path.join(os.tmpdir(), "topaz-mcp");
     const outputPath = await client.downloadToFile(process_id, outputDir);
     const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
 

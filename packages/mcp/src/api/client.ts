@@ -196,11 +196,12 @@ export class TopazApiError extends Error {
 export function readImageFile(filePath: string): {
   buffer: Buffer;
   filename: string;
+  resolvedPath: string;
 } {
   const validatedPath = validateReadPath(filePath);
   const buffer = fs.readFileSync(validatedPath);
   const filename = path.basename(validatedPath);
-  return { buffer, filename };
+  return { buffer, filename, resolvedPath: validatedPath };
 }
 
 function sleep(ms: number): Promise<void> {
