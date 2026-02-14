@@ -41,7 +41,7 @@ size: { scale: 2 }              # Optional: exact dims, single dim, or scale fac
 model: "Wonder"                 # Optional: auto-selects if omitted
 ```
 
-**Size options:** `{ width, height }` for exact, `{ width }` or `{ height }` for proportional, `{ scale }` for a multiplier. If omitted, images under 4K are auto-upscaled to 4K width.
+**Size options:** `{ width, height }` for exact, `{ width }` or `{ height }` for proportional, `{ scale }` for a multiplier. If omitted, images under 2K are auto-upscaled to 2K width.
 
 **Models:**
 

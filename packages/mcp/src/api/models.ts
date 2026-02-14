@@ -73,18 +73,18 @@ export function isGenerativeEnhanceModel(
   return GENERATIVE_ENHANCE_MODELS.has(model);
 }
 
-/** 4K width threshold */
-export const FOUR_K_WIDTH = 3840;
+/** 2K width threshold for default upscaling */
+export const DEFAULT_TARGET_WIDTH = 2048;
 
 /**
  * Auto-select model based on image dimensions.
- * Under 4K → Wonder (best for low-res), 4K+ → Standard V2.
+ * Under 2K → Wonder (best for low-res), 2K+ → Standard V2.
  */
 export function autoSelectModel(imageWidth: number): {
   model: EnhanceModel;
   faceEnhancement: boolean;
 } {
-  if (imageWidth < FOUR_K_WIDTH) {
+  if (imageWidth < DEFAULT_TARGET_WIDTH) {
     return { model: "Wonder", faceEnhancement: false };
   }
   return { model: "Standard V2", faceEnhancement: true };

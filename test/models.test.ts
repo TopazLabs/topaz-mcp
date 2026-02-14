@@ -6,7 +6,7 @@ import {
   ENHANCE_MODELS,
   isGenerativeEnhanceModel,
   autoSelectModel,
-  FOUR_K_WIDTH,
+  DEFAULT_TARGET_WIDTH,
 } from "../packages/mcp/src/api/models.js";
 
 describe("ENHANCE_MODELS", () => {
@@ -41,26 +41,26 @@ describe("isGenerativeEnhanceModel", () => {
   });
 });
 
-describe("FOUR_K_WIDTH", () => {
-  it("is 3840", () => {
-    expect(FOUR_K_WIDTH).toBe(3840);
+describe("DEFAULT_TARGET_WIDTH", () => {
+  it("is 2048", () => {
+    expect(DEFAULT_TARGET_WIDTH).toBe(2048);
   });
 });
 
 describe("autoSelectModel", () => {
-  it("picks Wonder for HD (1920px)", () => {
-    expect(autoSelectModel(1920).model).toBe("Wonder");
+  it("picks Wonder for small images (640px)", () => {
+    expect(autoSelectModel(640).model).toBe("Wonder");
   });
 
-  it("picks Standard V2 at exactly 3840px", () => {
-    expect(autoSelectModel(3840).model).toBe("Standard V2");
+  it("picks Standard V2 at exactly 2048px", () => {
+    expect(autoSelectModel(2048).model).toBe("Standard V2");
   });
 
-  it("enables face enhancement for 4K+", () => {
-    expect(autoSelectModel(3840).faceEnhancement).toBe(true);
+  it("enables face enhancement for 2K+", () => {
+    expect(autoSelectModel(2048).faceEnhancement).toBe(true);
   });
 
-  it("disables face enhancement for sub-4K", () => {
+  it("disables face enhancement for sub-2K", () => {
     expect(autoSelectModel(1920).faceEnhancement).toBe(false);
   });
 });

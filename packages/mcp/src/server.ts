@@ -77,7 +77,7 @@ export function createServer(): McpServer {
         })
         .optional()
         .describe(
-          "Output size. {width, height} for exact, {width} or {height} for proportional, {scale} for multiplier. Blank auto-upscales to 4K.",
+          "Output size. {width, height} for exact, {width} or {height} for proportional, {scale} for multiplier. Blank auto-upscales to 2K.",
         ),
       model: z
         .string()

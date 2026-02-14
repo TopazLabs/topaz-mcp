@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { resolveSize } from "../packages/mcp/src/tools/enhance.js";
-import { autoSelectModel, FOUR_K_WIDTH } from "../packages/mcp/src/api/models.js";
+import { autoSelectModel, DEFAULT_TARGET_WIDTH } from "../packages/mcp/src/api/models.js";
 
 // ---------------------------------------------------------------------------
 // resolveSize
@@ -13,21 +13,21 @@ describe("resolveSize", () => {
   const origW = 1920;
   const origH = 1080;
 
-  it("auto-upscales to 4K when under 4K", () => {
+  it("auto-upscales to 2K when under 2K", () => {
     const result = resolveSize(undefined, origW, origH);
-    expect(result.width).toBe(FOUR_K_WIDTH);
-    expect(result.height).toBe(Math.round(origH * (FOUR_K_WIDTH / origW)));
+    expect(result.width).toBe(DEFAULT_TARGET_WIDTH);
+    expect(result.height).toBe(Math.round(origH * (DEFAULT_TARGET_WIDTH / origW)));
   });
 
-  it("keeps 1x when already 4K+", () => {
-    const result = resolveSize(undefined, 4000, 2250);
-    expect(result.width).toBe(4000);
-    expect(result.height).toBe(2250);
+  it("keeps 1x when already 2K+", () => {
+    const result = resolveSize(undefined, 2500, 1400);
+    expect(result.width).toBe(2500);
+    expect(result.height).toBe(1400);
   });
 
   it("handles empty size object same as undefined", () => {
     const result = resolveSize({}, origW, origH);
-    expect(result.width).toBe(FOUR_K_WIDTH);
+    expect(result.width).toBe(DEFAULT_TARGET_WIDTH);
   });
 
   it("uses exact dimensions when both width and height given", () => {
@@ -66,19 +66,19 @@ describe("resolveSize", () => {
 // ---------------------------------------------------------------------------
 
 describe("autoSelectModel", () => {
-  it("selects Wonder for images under 4K", () => {
+  it("selects Wonder for images under 2K", () => {
     const result = autoSelectModel(1920);
     expect(result.model).toBe("Wonder");
     expect(result.faceEnhancement).toBe(false);
   });
 
-  it("selects Standard V2 with face enhancement for 4K+ images", () => {
-    const result = autoSelectModel(3840);
+  it("selects Standard V2 with face enhancement for 2K+ images", () => {
+    const result = autoSelectModel(2048);
     expect(result.model).toBe("Standard V2");
     expect(result.faceEnhancement).toBe(true);
   });
 
-  it("selects Standard V2 for images larger than 4K", () => {
+  it("selects Standard V2 for large images", () => {
     const result = autoSelectModel(7680);
     expect(result.model).toBe("Standard V2");
     expect(result.faceEnhancement).toBe(true);

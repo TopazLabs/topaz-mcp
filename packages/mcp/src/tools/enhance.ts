@@ -6,7 +6,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { loadImage } from "../lib/fetch-url.js";
 import { TopazClient, readImageFile } from "../api/client.js";
 import type { EnhanceRequest, EnhanceModel } from "../api/types.js";
-import { autoSelectModel, ENHANCE_MODELS, FOUR_K_WIDTH } from "../api/models.js";
+import { autoSelectModel, ENHANCE_MODELS, DEFAULT_TARGET_WIDTH } from "../api/models.js";
 
 /** Parse the size parameter into target pixel dimensions. */
 export function resolveSize(
@@ -15,11 +15,11 @@ export function resolveSize(
   origHeight: number,
 ): { width: number; height: number } {
   if (!size || Object.keys(size).length === 0) {
-    // Default: if under 4K, upscale to 4K width proportionally. Otherwise keep at 1x.
-    if (origWidth < FOUR_K_WIDTH) {
-      const scale = FOUR_K_WIDTH / origWidth;
+    // Default: if under 2K, upscale to 2K width proportionally. Otherwise keep at 1x.
+    if (origWidth < DEFAULT_TARGET_WIDTH) {
+      const scale = DEFAULT_TARGET_WIDTH / origWidth;
       return {
-        width: FOUR_K_WIDTH,
+        width: DEFAULT_TARGET_WIDTH,
         height: Math.round(origHeight * scale),
       };
     }
