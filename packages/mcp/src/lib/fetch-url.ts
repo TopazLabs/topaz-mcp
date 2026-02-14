@@ -190,7 +190,8 @@ export async function fetchUrl(
     port,
     path: parsed.pathname + parsed.search,
     headers: {
-      Host: parsed.host, // Include port if non-default
+      Host: parsed.host,
+      "User-Agent": "@topazlabs/mcp",
     },
     // For HTTPS: set servername for correct SNI
     ...(parsed.protocol === "https:" && resolvedIP
