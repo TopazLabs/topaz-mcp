@@ -147,7 +147,7 @@ export async function handleEnhance(
     const baseName = path.basename(imageFilename, path.extname(imageFilename));
     const scaleLabel = targetSize.width === origWidth && targetSize.height === origHeight
       ? "1x"
-      : `${Math.round(targetSize.width / origWidth * 10) / 10}x`;
+      : `${Math.round(targetSize.width / origWidth * 10) / 10}x`.replace(".", "-");
     const modelSlug = selectedModel.toLowerCase().replace(/\s+/g, "");
     const outputName = `${baseName}_${scaleLabel}_topaz_${modelSlug}`;
 
