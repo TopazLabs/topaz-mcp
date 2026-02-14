@@ -11,13 +11,14 @@ import { handleCompare } from "./tools/compare.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function getViewerHtml(): string {
-  // In dist, apps/ is a sibling of the compiled server.js
   const appPath = join(__dirname, "apps", "viewer.html");
   if (!existsSync(appPath)) {
     return "<html><body>Viewer not built. Run npm run build:app</body></html>";
   }
   return readFileSync(appPath, "utf-8");
 }
+
+const VIEWER_URI = "ui://topaz/viewer";
 
 export function createServer(): McpServer {
   let client: TopazClient | undefined;
@@ -40,21 +41,19 @@ export function createServer(): McpServer {
     { capabilities: { tools: {}, resources: {} } },
   );
 
-  // --- Resource: Before/After Viewer ---
-  const viewerUri = "ui://topaz/viewer";
-
+  // --- Resource: Before/After Viewer (MCP App) ---
   server.resource(
     "viewer",
-    viewerUri,
+    VIEWER_URI,
     {
       description: "Interactive before/after image comparison viewer",
-      mimeType: "text/html",
+      mimeType: "text/html+mcp",
     },
     async () => ({
       contents: [
         {
-          uri: viewerUri,
-          mimeType: "text/html",
+          uri: VIEWER_URI,
+          mimeType: "text/html+mcp",
           text: getViewerHtml(),
         },
       ],
@@ -62,29 +61,33 @@ export function createServer(): McpServer {
   );
 
   // --- Tool: enhance ---
-  server.tool(
+  server.registerTool(
     "enhance",
-    "Enhance an image using Topaz Labs AI. Upscales, sharpens, and improves quality. Accepts a local file path or URL. If the user shares an image in the conversation without providing a path, ask them for the file path or a URL to the original image.",
     {
-      image: z
-        .string()
-        .describe("Local file path (e.g. ~/Photos/image.jpg) or URL to the image. Ask the user for the path if not provided."),
-      size: z
-        .object({
-          width: z.number().int().min(1).max(32000).optional(),
-          height: z.number().int().min(1).max(32000).optional(),
-          scale: z.number().min(0.1).max(16).optional(),
-        })
-        .optional()
-        .describe(
-          "Output size. {width, height} for exact, {width} or {height} for proportional, {scale} for multiplier. Blank auto-upscales to 2K.",
-        ),
-      model: z
-        .string()
-        .optional()
-        .describe(
-          "Model name. Defaults to Standard V2 if omitted. Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Bloom",
-        ),
+      title: "Enhance Image",
+      description:
+        "Enhance an image using Topaz Labs AI. Upscales, sharpens, and improves quality. Accepts a local file path or URL. If the user shares an image in the conversation without providing a path, ask them for the file path or a URL to the original image.",
+      inputSchema: {
+        image: z
+          .string()
+          .describe("Local file path (e.g. ~/Photos/image.jpg) or URL to the image. Ask the user for the path if not provided."),
+        size: z
+          .object({
+            width: z.number().int().min(1).max(32000).optional(),
+            height: z.number().int().min(1).max(32000).optional(),
+            scale: z.number().min(0.1).max(16).optional(),
+          })
+          .optional()
+          .describe(
+            "Output size. {width, height} for exact, {width} or {height} for proportional, {scale} for multiplier. Blank auto-upscales to 2K.",
+          ),
+        model: z
+          .string()
+          .optional()
+          .describe(
+            "Model name. Defaults to Standard V2 if omitted. Options: Standard V2, Low Resolution V2, CGI, High Fidelity V2, Text Refine, Redefine, Recovery V2, Standard MAX, Wonder, Bloom",
+          ),
+      },
     },
     async (params) => {
       try {
@@ -104,27 +107,34 @@ export function createServer(): McpServer {
     },
   );
 
-  // --- Tool: compare ---
-  server.tool(
+  // --- Tool: compare (MCP App) ---
+  server.registerTool(
     "compare",
-    "Compare two images side-by-side with an interactive before/after slider viewer. Supports zoom, pan, and toggle views.",
     {
-      before: z
-        .string()
-        .describe('File path or URL to the "before" image'),
-      after: z
-        .string()
-        .describe('File path or URL to the "after" image'),
-      label_before: z
-        .string()
-        .optional()
-        .default("Before")
-        .describe("Label for the before image"),
-      label_after: z
-        .string()
-        .optional()
-        .default("After")
-        .describe("Label for the after image"),
+      title: "Compare Images",
+      description:
+        "Compare two images side-by-side with an interactive before/after slider viewer. Supports zoom, pan, and toggle views.",
+      inputSchema: {
+        before: z
+          .string()
+          .describe('File path or URL to the "before" image'),
+        after: z
+          .string()
+          .describe('File path or URL to the "after" image'),
+        label_before: z
+          .string()
+          .optional()
+          .default("Before")
+          .describe("Label for the before image"),
+        label_after: z
+          .string()
+          .optional()
+          .default("After")
+          .describe("Label for the after image"),
+      },
+      _meta: {
+        "ui/resourceUri": VIEWER_URI,
+      },
     },
     async (params) => {
       try {
