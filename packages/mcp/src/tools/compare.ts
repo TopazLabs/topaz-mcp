@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -7,7 +7,6 @@ import { validateReadPath } from "../lib/path-security.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function getViewerHtml(): string {
-  const { readFileSync } = require("node:fs") as typeof import("node:fs");
   const appPath = join(__dirname, "..", "apps", "viewer.html");
   if (!existsSync(appPath)) {
     const distPath = join(__dirname, "apps", "viewer.html");
