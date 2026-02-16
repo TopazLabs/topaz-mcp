@@ -54,7 +54,7 @@ export function createServer(): McpServer {
           ),
       },
     },
-    async (params) => {
+    async (params, extra) => {
       try {
         return await handleEnhance(
           {
@@ -63,6 +63,12 @@ export function createServer(): McpServer {
             model: params.model,
           },
           getClient(),
+          (progress, total) => {
+            extra.sendNotification({
+              method: "notifications/progress",
+              params: { progressToken: 0, progress, total },
+            });
+          },
         );
       } catch (err) {
         return toolError(

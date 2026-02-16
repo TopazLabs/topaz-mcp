@@ -59,6 +59,7 @@ export interface EnhanceInput {
 export async function handleEnhance(
   input: EnhanceInput,
   client: TopazClient,
+  onProgress?: (progress: number, total: number) => void,
 ): Promise<CallToolResult> {
   if (!input.image) {
     return {
@@ -141,7 +142,11 @@ export async function handleEnhance(
 
   try {
     const { process_id } = await client.enhance(req);
-    const status = await client.pollUntilComplete(process_id);
+    const status = await client.pollUntilComplete(process_id, (s) => {
+      if (onProgress) {
+        onProgress(s.progress ?? 0, 100);
+      }
+    });
 
     // Build descriptive output filename: origname_2x_topaz_standardv2
     const baseName = path.basename(imageFilename, path.extname(imageFilename));
