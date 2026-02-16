@@ -42,7 +42,7 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 ### 3. Enhance images
 
-> **You:** "Enhance this photo with Wonder 2" *(attached image)*
+> **You:** "Enhance ~/Desktop/photo.jpg with Wonder 2"
 >
 > **Claude:** I'll enhance your photo using Topaz Labs' Wonder 2 model.
 >
@@ -50,13 +50,16 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 >
 > Here's your enhanced image -- upscaled and sharpened with improved detail and clarity.
 
+> **Note:** This tool requires a file path or URL — it cannot process images uploaded directly in the chat. It works best with **Claude Cowork**, which has file system access. It does not work in Claude Chat mode (no file system access).
+
 ## Compatibility
 
 This server uses **stdio transport**, supported by all major MCP desktop clients:
 
 | Client | Status |
 |--------|--------|
-| Claude Desktop / Cowork | ✅ |
+| Claude Cowork | ✅ (recommended — has file system access) |
+| Claude Desktop (Chat) | ⚠️ Requires user to provide file paths manually |
 | Cursor | ✅ |
 | Windsurf | ✅ |
 | VS Code (Copilot) | ✅ |
